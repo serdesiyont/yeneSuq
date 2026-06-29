@@ -6,7 +6,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const _dbName = 'judah.db';
-  static const _dbVersion = 2;
+  static const _dbVersion = 3;
 
   Database? _db;
 
@@ -40,6 +40,10 @@ class DatabaseHelper {
           await db.execute(
             'CREATE INDEX IF NOT EXISTS idx_credit_items_credit ON credit_items(credit_id)',
           );
+        }
+        if (oldV < 3) {
+          await db.execute(_appSettingsDdl);
+          await db.execute(_sendLogDdl);
         }
       },
     );
@@ -108,6 +112,8 @@ class DatabaseHelper {
       FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL
     )''',
     _creditItemsDdl,
+    _appSettingsDdl,
+    _sendLogDdl,
     '''CREATE TABLE credit_payments (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,
       credit_id    INTEGER NOT NULL,
@@ -131,6 +137,24 @@ class DatabaseHelper {
     'CREATE INDEX idx_credits_status    ON credits(status)',
     'CREATE INDEX idx_credit_items_credit ON credit_items(credit_id)',
   ];
+
+  /// Simple key/value store for app configuration (e.g. backup recipients).
+  static const String _appSettingsDdl = '''CREATE TABLE IF NOT EXISTS app_settings (
+      key   TEXT PRIMARY KEY,
+      value TEXT
+    )''';
+
+  /// Records every period whose email was successfully delivered, so the
+  /// background worker never sends the same daily summary / weekly backup
+  /// twice and can back-fill any period that was missed while offline.
+  static const String _sendLogDdl = '''CREATE TABLE IF NOT EXISTS send_log (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      kind       TEXT NOT NULL,
+      period_key TEXT NOT NULL,
+      sent_at    TEXT NOT NULL,
+      recipients TEXT,
+      UNIQUE(kind, period_key)
+    )''';
 
   static const String _creditItemsDdl = '''CREATE TABLE IF NOT EXISTS credit_items (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,

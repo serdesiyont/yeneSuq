@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'core/theme/app_theme.dart';
 import 'core/db/db_providers.dart';
 import 'core/navigation/home_shell.dart';
@@ -12,7 +13,7 @@ class App extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
 
     return MaterialApp(
-      title: 'Judah',
+      title: 'Judiah',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
@@ -36,18 +37,10 @@ class _SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.store,
-              size: 80,
-              color: AppTheme.light.colorScheme.primary,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Judah',
-              style: AppTheme.light.textTheme.headlineLarge?.copyWith(
-                color: AppTheme.light.colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
+            SvgPicture.asset(
+              'assets/judiah_logo.svg',
+              width: 220,
+              semanticsLabel: 'Judiah',
             ),
             const SizedBox(height: 32),
             const CircularProgressIndicator(),

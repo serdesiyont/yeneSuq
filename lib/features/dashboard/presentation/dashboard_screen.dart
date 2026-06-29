@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money.dart';
@@ -12,6 +13,7 @@ import '../../credit/application/credit_providers.dart';
 import '../../credit/presentation/credit_screen.dart';
 import '../../products/presentation/product_list_screen.dart';
 import '../../reports/presentation/reports_screen.dart';
+import '../../backup/presentation/backup_settings_screen.dart';
 import '../application/dashboard_providers.dart';
 import '../data/dashboard_summary.dart';
 
@@ -25,7 +27,11 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Judah', style: AppType.h1),
+        title: SvgPicture.asset(
+          'assets/judiah_logo.svg',
+          height: 32,
+          semanticsLabel: 'Judiah',
+        ),
         titleSpacing: 16,
         actions: [
           IconButton(
@@ -33,6 +39,12 @@ class DashboardScreen extends ConsumerWidget {
             color: AppColors.textBody,
             tooltip: 'Reports',
             onPressed: () => _openReports(context),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            color: AppColors.textBody,
+            tooltip: 'Automated backup',
+            onPressed: () => _openBackupSettings(context),
           ),
           NotificationBell(onTap: () => _openProducts(context)),
           const SizedBox(width: 4),
@@ -156,6 +168,11 @@ class DashboardScreen extends ConsumerWidget {
   void _openReports(BuildContext context) => Navigator.push(
     context,
     FadeThroughPageRoute(builder: (_) => const ReportsScreen()),
+  );
+
+  void _openBackupSettings(BuildContext context) => Navigator.push(
+    context,
+    FadeThroughPageRoute(builder: (_) => const BackupSettingsScreen()),
   );
 }
 

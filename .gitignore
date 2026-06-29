@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Secrets — Gmail API credentials for backup emails (bundled as an asset, never commit)
+.env
+
 # Symbolication related
 app.*.symbols
 

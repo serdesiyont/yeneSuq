@@ -7,4 +7,6 @@ class T {
   static const creditItems = 'credit_items';
   static const creditPayments = 'credit_payments';
   static const stockMovements = 'stock_movements';
+  static const appSettings = 'app_settings';
+  static const sendLog = 'send_log';
 }
