@@ -1,5 +1,3 @@
-import '../../sales/data/sale.dart';
-
 /// A product line optionally attached to a credit record.
 class CreditItem {
   final int? id;
@@ -7,7 +5,7 @@ class CreditItem {
   final int? productId;
   final String productName;
   final double quantity;
-  final SaleUnit unit;
+  final String unit;
   final double unitPrice;
   final double lineTotal;
 
@@ -17,7 +15,7 @@ class CreditItem {
     this.productId,
     required this.productName,
     required this.quantity,
-    this.unit = SaleUnit.units,
+    this.unit = 'units',
     required this.unitPrice,
     required this.lineTotal,
   });
@@ -28,7 +26,7 @@ class CreditItem {
         'product_id': productId,
         'product_name': productName,
         'quantity': quantity,
-        'unit': unit.name,
+        'unit': unit,
         'unit_price': unitPrice,
         'line_total': lineTotal,
       };
@@ -39,7 +37,7 @@ class CreditItem {
         productId: m['product_id'] as int?,
         productName: m['product_name'] as String,
         quantity: (m['quantity'] as num).toDouble(),
-        unit: SaleUnit.fromName(m['unit'] as String?),
+        unit: (m['unit'] as String?) ?? 'units',
         unitPrice: (m['unit_price'] as num).toDouble(),
         lineTotal: (m['line_total'] as num).toDouble(),
       );

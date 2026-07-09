@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/units.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/search_field.dart';
@@ -158,7 +159,7 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
         onTap: () => _editLine(index),
         title: Text(item.product.name, style: AppType.title),
         subtitle: Text(
-          '${Money.qty(item.quantity)} ${item.unit.short} · '
+          '${Money.qty(item.quantity)} ${Units.short(item.unit)} · '
           '${Money.format(item.lineTotal)}',
           style: AppType.caption,
         ),
@@ -178,7 +179,7 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
     if (product == null || !mounted) return;
     final draft = await showSaleLineSheet(
       context,
-      SaleItemDraft(product, 1, product.sellingPrice),
+      SaleItemDraft(product, 1, product.sellingPrice, unit: product.unit),
     );
     if (draft != null) {
       setState(() {
@@ -266,7 +267,7 @@ class _DirCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
           decoration: BoxDecoration(
             color: selected ? AppColors.primaryContainer : AppColors.surface2,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,
               width: selected ? 1.5 : 1,

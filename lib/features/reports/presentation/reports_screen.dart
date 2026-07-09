@@ -205,7 +205,7 @@ class ReportsScreen extends ConsumerWidget {
                       height: 200,
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: PieChart(

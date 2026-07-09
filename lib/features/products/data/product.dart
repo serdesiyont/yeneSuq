@@ -6,6 +6,10 @@ class Product {
   final double sellingPrice;
   final double stockQuantity;
   final int lowStockThreshold;
+
+  /// The measurement unit this product is sold in (units, kg, cm, cm2 …).
+  /// Used as the default when adding it to a sale or a credit.
+  final String unit;
   final bool isArchived;
   final String createdAt;
   final String updatedAt;
@@ -18,6 +22,7 @@ class Product {
     this.sellingPrice = 0,
     this.stockQuantity = 0,
     this.lowStockThreshold = 5,
+    this.unit = 'units',
     this.isArchived = false,
     required this.createdAt,
     required this.updatedAt,
@@ -34,6 +39,7 @@ class Product {
         'selling_price': sellingPrice,
         'stock_quantity': stockQuantity,
         'low_stock_threshold': lowStockThreshold,
+        'unit': unit,
         'is_archived': isArchived ? 1 : 0,
         'created_at': createdAt,
         'updated_at': updatedAt,
@@ -47,6 +53,7 @@ class Product {
         sellingPrice: (m['selling_price'] as num).toDouble(),
         stockQuantity: (m['stock_quantity'] as num).toDouble(),
         lowStockThreshold: m['low_stock_threshold'] as int,
+        unit: (m['unit'] as String?) ?? 'units',
         isArchived: (m['is_archived'] as int) == 1,
         createdAt: m['created_at'] as String,
         updatedAt: m['updated_at'] as String,
@@ -60,6 +67,7 @@ class Product {
     double? sellingPrice,
     double? stockQuantity,
     int? lowStockThreshold,
+    String? unit,
     bool? isArchived,
     String? createdAt,
     String? updatedAt,
@@ -72,6 +80,7 @@ class Product {
       sellingPrice: sellingPrice ?? this.sellingPrice,
       stockQuantity: stockQuantity ?? this.stockQuantity,
       lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
+      unit: unit ?? this.unit,
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

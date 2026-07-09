@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'app_colors.dart';
 
 class AppType {
-  static const _f = 'Inter';
+  static const _f = 'PlusJakartaSans';
   static const tabular = [FontFeature.tabularFigures()];
 
   static const balance = TextStyle(
@@ -81,6 +81,14 @@ class AppType {
       );
 }
 
+/// Shared corner radii — rounded, card-forward language (Figma Samples).
+class AppRadii {
+  static const hero = 24.0;
+  static const card = 20.0;
+  static const control = 14.0; // buttons, inputs, chips-as-tiles
+  static const pill = 999.0;
+}
+
 class AppShadows {
   static const card = [
     BoxShadow(
@@ -118,13 +126,13 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
-      fontFamily: 'Inter',
+      fontFamily: 'PlusJakartaSans',
       textTheme: AppType.textTheme,
       cardTheme: const CardThemeData(
         color: AppColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: BorderRadius.all(Radius.circular(AppRadii.card)),
           side: BorderSide(color: AppColors.border),
         ),
         margin: EdgeInsets.zero,
@@ -141,15 +149,15 @@ class AppTheme {
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
         ),
       ),
@@ -174,7 +182,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.darkBackground,
-      fontFamily: 'Inter',
+      fontFamily: 'PlusJakartaSans',
       textTheme: AppType.textTheme.apply(
         bodyColor: AppColors.darkTextBody,
         displayColor: AppColors.darkTextStrong,
@@ -183,7 +191,7 @@ class AppTheme {
         color: AppColors.darkSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: BorderRadius.all(Radius.circular(AppRadii.card)),
           side: BorderSide(color: AppColors.darkBorder),
         ),
         margin: EdgeInsets.zero,
@@ -200,15 +208,15 @@ class AppTheme {
         fillColor: AppColors.darkSurface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.darkBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.darkBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.darkPrimary, width: 1.6),
         ),
       ),

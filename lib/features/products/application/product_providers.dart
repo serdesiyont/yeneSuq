@@ -38,8 +38,25 @@ class ProductListNotifier extends AsyncNotifier<List<Product>> {
     await future;
   }
 
-  Future<void> restock(int productId, int qty) async {
-    await _repo.restock(productId, qty);
+  Future<ProductDeleteResult> delete(int id) async {
+    final result = await _repo.delete(id);
+    ref.invalidateSelf();
+    await future;
+    return result;
+  }
+
+  Future<void> restock(
+    int productId, {
+    required double qty,
+    required double costPrice,
+    required double sellingPrice,
+  }) async {
+    await _repo.restock(
+      productId,
+      qty: qty,
+      costPrice: costPrice,
+      sellingPrice: sellingPrice,
+    );
     ref.invalidateSelf();
     await future;
   }

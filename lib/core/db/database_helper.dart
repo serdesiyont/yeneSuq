@@ -6,7 +6,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const _dbName = 'judah.db';
-  static const _dbVersion = 3;
+  static const _dbVersion = 5;
 
   Database? _db;
 
@@ -45,6 +45,43 @@ class DatabaseHelper {
           await db.execute(_appSettingsDdl);
           await db.execute(_sendLogDdl);
         }
+        if (oldV < 4) {
+          await db.execute(_productBatchesDdl);
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_batches_product ON product_batches(product_id)',
+          );
+          await db.execute(
+            'ALTER TABLE sale_items ADD COLUMN cogs REAL NOT NULL DEFAULT 0',
+          );
+          // Seed one batch per existing product from its current price/stock so
+          // FIFO costing has a starting lot to draw from.
+          final products = await db.query(
+            'products',
+            columns: [
+              'id',
+              'cost_price',
+              'selling_price',
+              'stock_quantity',
+              'created_at',
+            ],
+          );
+          for (final p in products) {
+            final qty = (p['stock_quantity'] as num).toDouble();
+            await db.insert('product_batches', {
+              'product_id': p['id'],
+              'cost_price': p['cost_price'],
+              'selling_price': p['selling_price'],
+              'qty_received': qty,
+              'qty_remaining': qty,
+              'created_at': p['created_at'],
+            });
+          }
+        }
+        if (oldV < 5) {
+          await db.execute(
+            "ALTER TABLE products ADD COLUMN unit TEXT NOT NULL DEFAULT 'units'",
+          );
+        }
       },
     );
   }
@@ -58,6 +95,7 @@ class DatabaseHelper {
       selling_price      REAL    NOT NULL DEFAULT 0,
       stock_quantity     INTEGER NOT NULL DEFAULT 0,
       low_stock_threshold INTEGER NOT NULL DEFAULT 5,
+      unit               TEXT    NOT NULL DEFAULT 'units',
       is_archived        INTEGER NOT NULL DEFAULT 0,
       created_at         TEXT    NOT NULL,
       updated_at         TEXT    NOT NULL
@@ -83,6 +121,7 @@ class DatabaseHelper {
       unit         TEXT    NOT NULL DEFAULT 'units',
       unit_price   REAL    NOT NULL,
       line_total   REAL    NOT NULL,
+      cogs         REAL    NOT NULL DEFAULT 0,
       FOREIGN KEY (sale_id)    REFERENCES sales(id)    ON DELETE CASCADE,
       FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
     )''',
@@ -114,6 +153,7 @@ class DatabaseHelper {
     _creditItemsDdl,
     _appSettingsDdl,
     _sendLogDdl,
+    _productBatchesDdl,
     '''CREATE TABLE credit_payments (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,
       credit_id    INTEGER NOT NULL,
@@ -136,7 +176,22 @@ class DatabaseHelper {
     'CREATE INDEX idx_expenses_date     ON expenses(expense_date)',
     'CREATE INDEX idx_credits_status    ON credits(status)',
     'CREATE INDEX idx_credit_items_credit ON credit_items(credit_id)',
+    'CREATE INDEX idx_batches_product ON product_batches(product_id)',
   ];
+
+  /// Inventory lots. Each restock (and the initial stock) creates a batch with
+  /// its own cost/selling price; sales consume the oldest remaining batch first
+  /// (FIFO), so profit can use the actual cost of the goods that were sold.
+  static const String _productBatchesDdl = '''CREATE TABLE IF NOT EXISTS product_batches (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id    INTEGER NOT NULL,
+      cost_price    REAL    NOT NULL DEFAULT 0,
+      selling_price REAL    NOT NULL DEFAULT 0,
+      qty_received  REAL    NOT NULL DEFAULT 0,
+      qty_remaining REAL    NOT NULL DEFAULT 0,
+      created_at    TEXT    NOT NULL,
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    )''';
 
   /// Simple key/value store for app configuration (e.g. backup recipients).
   static const String _appSettingsDdl = '''CREATE TABLE IF NOT EXISTS app_settings (

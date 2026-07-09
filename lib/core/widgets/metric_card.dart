@@ -58,12 +58,12 @@ class MetricCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadii.card),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadii.card),
             border: Border.all(color: AppColors.border),
             boxShadow: AppShadows.card,
           ),
@@ -81,7 +81,7 @@ class MetricCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: iconColor?.withValues(alpha: 0.1) ??
                             AppColors.primaryTint,
-                        borderRadius: BorderRadius.circular(8),
+                        shape: BoxShape.circle,
                       ),
                       child: Icon(
                         icon,

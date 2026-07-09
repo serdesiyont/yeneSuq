@@ -2,17 +2,6 @@ import '../../products/data/product.dart';
 
 enum PaymentStatus { paid, partial, credit }
 
-enum SaleUnit {
-  units,
-  kg;
-
-  String get label => this == SaleUnit.kg ? 'Kg' : 'Units';
-  String get short => this == SaleUnit.kg ? 'kg' : 'pcs';
-
-  static SaleUnit fromName(String? name) =>
-      name == 'kg' ? SaleUnit.kg : SaleUnit.units;
-}
-
 class SaleItemDraft {
   final Product product;
   final double quantity;
@@ -23,14 +12,16 @@ class SaleItemDraft {
   /// When true, [priceInput] is the flat total for the whole line.
   /// When false, [priceInput] is the per-item price (× quantity).
   final bool forAll;
-  final SaleUnit unit;
+
+  /// Measurement unit for this line (units, kg, cm, cm2 …).
+  final String unit;
 
   SaleItemDraft(
     this.product,
     this.quantity,
     this.priceInput, {
     this.forAll = false,
-    this.unit = SaleUnit.units,
+    this.unit = 'units',
   });
 
   double get lineTotal => forAll ? priceInput : priceInput * quantity;
@@ -43,7 +34,7 @@ class SaleItemDraft {
     double? quantity,
     double? priceInput,
     bool? forAll,
-    SaleUnit? unit,
+    String? unit,
   }) {
     return SaleItemDraft(
       product ?? this.product,
@@ -117,9 +108,12 @@ class SaleItem {
   final int productId;
   final String productName;
   final double quantity;
-  final SaleUnit unit;
+  final String unit;
   final double unitPrice;
   final double lineTotal;
+
+  /// Cost of the goods sold on this line (from the FIFO batches consumed).
+  final double cogs;
 
   const SaleItem({
     this.id,
@@ -127,9 +121,10 @@ class SaleItem {
     required this.productId,
     required this.productName,
     required this.quantity,
-    this.unit = SaleUnit.units,
+    this.unit = 'units',
     required this.unitPrice,
     required this.lineTotal,
+    this.cogs = 0,
   });
 
   Map<String, Object?> toMap() => {
@@ -138,9 +133,10 @@ class SaleItem {
         'product_id': productId,
         'product_name': productName,
         'quantity': quantity,
-        'unit': unit.name,
+        'unit': unit,
         'unit_price': unitPrice,
         'line_total': lineTotal,
+        'cogs': cogs,
       };
 
   factory SaleItem.fromMap(Map<String, Object?> m) => SaleItem(
@@ -149,8 +145,9 @@ class SaleItem {
         productId: m['product_id'] as int,
         productName: m['product_name'] as String,
         quantity: (m['quantity'] as num).toDouble(),
-        unit: SaleUnit.fromName(m['unit'] as String?),
+        unit: (m['unit'] as String?) ?? 'units',
         unitPrice: (m['unit_price'] as num).toDouble(),
         lineTotal: (m['line_total'] as num).toDouble(),
+        cogs: (m['cogs'] as num?)?.toDouble() ?? 0,
       );
 }

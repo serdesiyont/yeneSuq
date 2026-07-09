@@ -4,12 +4,15 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/units.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/animations/fade_slide_in.dart';
 import '../data/product.dart';
+import '../data/product_batch.dart';
 import '../data/product_repository.dart';
 import '../application/product_providers.dart';
+import 'product_form_screen.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final Product product;
@@ -45,7 +48,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
+            tooltip: 'Edit',
             onPressed: () => _edit(context),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Delete',
+            onPressed: () => _confirmDelete(context),
           ),
         ],
       ),
@@ -55,6 +64,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           _buildStockSection(),
           const SizedBox(height: 24),
           _buildPriceSection(),
+          const SizedBox(height: 24),
+          _buildBatchesSection(repo),
           const SizedBox(height: 24),
           _buildInfoSection(),
           const SizedBox(height: 24),
@@ -69,7 +80,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -114,7 +125,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -138,12 +149,78 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
+  Widget _buildBatchesSection(ProductRepository repo) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Batches', style: AppType.h2),
+          const SizedBox(height: 4),
+          Text(
+            'Each restock at a different price is kept as its own batch. '
+            'Sales use the oldest one with stock left first.',
+            style: AppType.caption,
+          ),
+          const SizedBox(height: 12),
+          FutureBuilder<List<ProductBatch>>(
+            future: repo.getBatches(_product.id!),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final batches = snapshot.data ?? [];
+              if (batches.isEmpty) {
+                return Text('No batches yet', style: AppType.caption);
+              }
+              return Column(children: batches.map(_buildBatchRow).toList());
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBatchRow(ProductBatch b) {
+    final depleted = b.isDepleted;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${Money.qty(b.qtyRemaining)} / ${Money.qty(b.qtyReceived)} left',
+                  style: AppType.bodyStrong.copyWith(
+                    color: depleted ? AppColors.textMuted : AppColors.textBody,
+                  ),
+                ),
+                Text(
+                  'Buy ${Money.format(b.costPrice)} · Sell ${Money.format(b.sellingPrice)}',
+                  style: AppType.caption,
+                ),
+              ],
+            ),
+          ),
+          Text(Dates.pretty(b.createdAt), style: AppType.caption),
+        ],
+      ),
+    );
+  }
+
   Widget _buildInfoSection() {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -155,6 +232,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             _buildInfoRow('Category', _product.category!),
             const SizedBox(height: 8),
           ],
+          _buildInfoRow('Sold by', Units.label(_product.unit)),
+          const SizedBox(height: 8),
           _buildInfoRow('Created', Dates.pretty(_product.createdAt)),
           const SizedBox(height: 8),
           _buildInfoRow('Updated', Dates.pretty(_product.updatedAt)),
@@ -168,7 +247,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -285,7 +364,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   void _showRestockDialog(BuildContext context) {
-    final controller = TextEditingController(text: '10');
+    final qtyController = TextEditingController(text: '10');
+    final costController =
+        TextEditingController(text: Money.qty(_product.costPrice));
+    final sellController =
+        TextEditingController(text: Money.qty(_product.sellingPrice));
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -293,14 +376,39 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('How many units to add?', style: AppType.body),
+            Text(
+              'Add a new batch. Its price is used for these units; '
+              'earlier batches keep their own prices.',
+              style: AppType.caption,
+            ),
             const SizedBox(height: 16),
             TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
+              controller: qtyController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'Quantity',
                 hintText: 'Enter quantity',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: costController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Cost price (buy)',
+                hintText: '0.00',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: sellController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Selling price',
+                hintText: '0.00',
               ),
             ),
           ],
@@ -312,19 +420,22 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
           FilledButton(
             onPressed: () async {
-              final qty = int.tryParse(controller.text);
-              if (qty != null && qty > 0) {
-                await ref.read(productListProvider.notifier).restock(
-                      _product.id!,
-                      qty,
-                    );
-                setState(() {
-                  _product = _product.copyWith(
-                    stockQuantity: _product.stockQuantity + qty,
-                  );
-                });
-                if (mounted) Navigator.pop(context);
+              final qty = double.tryParse(qtyController.text);
+              final cost = double.tryParse(costController.text);
+              final sell = double.tryParse(sellController.text);
+              if (qty == null || qty <= 0 || cost == null || sell == null) {
+                return;
               }
+              await ref.read(productListProvider.notifier).restock(
+                    _product.id!,
+                    qty: qty,
+                    costPrice: cost,
+                    sellingPrice: sell,
+                  );
+              final fresh =
+                  await ref.read(productRepositoryProvider).getById(_product.id!);
+              if (fresh != null) setState(() => _product = fresh);
+              if (context.mounted) Navigator.pop(context);
             },
             child: const Text('Restock'),
           ),
@@ -333,19 +444,52 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  void _edit(BuildContext context) {
-    Navigator.push(
+  Future<void> _edit(BuildContext context) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => Consumer(
-          builder: (context, ref, child) {
-            return Scaffold(
-              appBar: AppBar(
-                title: Text('Edit ${_product.name}', style: AppType.h1),
-              ),
-              body: Center(child: Text('Edit form coming soon')),
-            );
-          },
+        builder: (_) => ProductFormScreen(product: _product),
+      ),
+    );
+    // Reflect any edits (name, price, unit, threshold) made in the form.
+    final fresh = await ref.read(productRepositoryProvider).getById(_product.id!);
+    if (fresh != null && mounted) setState(() => _product = fresh);
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete product'),
+        content: Text(
+          'Delete "${_product.name}"? If it has past sales it will be '
+          'archived instead so your records stay intact.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final result =
+        await ref.read(productListProvider.notifier).delete(_product.id!);
+    if (!mounted) return;
+    Navigator.pop(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result == ProductDeleteResult.archived
+              ? '${_product.name} archived (it has sales history)'
+              : '${_product.name} deleted',
         ),
       ),
     );

@@ -10,6 +10,14 @@ class AppColors {
   static const accent = Color(0xFFE0A02E);
   static const accentContainer = Color(0xFFFBEFD3);
 
+  // Gradient hero card (dashboard headline) — from Figma Samples
+  static const heroStart = Color(0xFF14532D);
+  static const heroMid = Color(0xFF15803D);
+  static const heroEnd = Color(0xFF16A34A);
+  static const heroPos = Color(0xFFB9F8CF); // positive stat on hero
+  static const heroNeg = Color(0xFFFFC9C9); // negative stat on hero
+  static const heroAccent = Color(0xFFFFF085); // accent stat on hero
+
   // Status
   static const success = Color(0xFF1E8E5A);
   static const warning = Color(0xFFE0A02E);

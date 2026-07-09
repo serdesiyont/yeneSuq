@@ -58,7 +58,7 @@ class CreditRepository {
           'product_id': it.product.id,
           'product_name': it.product.name,
           'quantity': it.quantity,
-          'unit': it.unit.name,
+          'unit': it.unit,
           'unit_price': it.unitPrice,
           'line_total': it.lineTotal,
         });

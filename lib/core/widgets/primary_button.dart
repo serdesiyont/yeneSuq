@@ -25,7 +25,7 @@ class PrimaryButton extends StatelessWidget {
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.control),
             ),
             textStyle: AppType.label,
           ),
@@ -73,7 +73,7 @@ class TonalButton extends StatelessWidget {
             backgroundColor: AppColors.primaryContainer,
             foregroundColor: AppColors.primaryDark,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.control),
             ),
             textStyle: AppType.label,
           ),
@@ -111,7 +111,7 @@ class OutlineButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.control),
             ),
             side: const BorderSide(color: AppColors.border, width: 1.5),
             textStyle: AppType.label,
@@ -151,7 +151,7 @@ class DestructiveButton extends StatelessWidget {
             backgroundColor: AppColors.danger,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadii.control),
             ),
             textStyle: AppType.label,
           ),

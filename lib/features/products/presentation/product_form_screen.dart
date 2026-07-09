@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/units.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../settings/application/settings_providers.dart';
 import '../data/product.dart';
 import '../application/product_providers.dart';
 
@@ -24,6 +27,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   late final TextEditingController _sellingPriceController;
   late final TextEditingController _stockController;
   late final TextEditingController _thresholdController;
+  late String _unit;
   bool _saving = false;
 
   @override
@@ -48,6 +52,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           ? widget.product!.lowStockThreshold.toString()
           : '5',
     );
+    _unit = widget.product?.unit ?? Units.base;
   }
 
   @override
@@ -88,6 +93,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               controller: _categoryController,
               decoration: const InputDecoration(hintText: 'Optional'),
             ),
+            const SizedBox(height: 16),
+            _buildLabel('Sold by (unit)'),
+            const SizedBox(height: 8),
+            _buildUnitSelector(),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -131,10 +140,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildLabel('Stock Quantity'),
+                      _buildLabel(isEditing ? 'Stock (use Restock)' : 'Stock Quantity'),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _stockController,
+                        enabled: !isEditing,
                         keyboardType:
                             const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(hintText: '0'),
@@ -177,6 +187,38 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     return Text(text, style: AppType.caption);
   }
 
+  Widget _buildUnitSelector() {
+    final units = ref.watch(unitsProvider).value ?? Units.defaults;
+    final options = [
+      ...units,
+      if (!units.contains(_unit)) _unit,
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: options.map((u) {
+        final selected = u == _unit;
+        return GestureDetector(
+          onTap: () => setState(() => _unit = u),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : AppColors.surface2,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              Units.label(u),
+              style: AppType.label.copyWith(
+                color: selected ? Colors.white : AppColors.textBody,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -193,6 +235,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       sellingPrice: double.parse(_sellingPriceController.text),
       stockQuantity: double.parse(_stockController.text),
       lowStockThreshold: int.parse(_thresholdController.text),
+      unit: _unit,
       createdAt: widget.product?.createdAt ?? now,
       updatedAt: now,
     );

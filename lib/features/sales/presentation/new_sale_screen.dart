@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/units.dart';
 import '../../../core/widgets/search_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/skeletons.dart';
+import '../../../core/widgets/error_state.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/animations/animated_count.dart';
 import '../../products/data/product.dart';
 import '../../products/application/product_providers.dart';
@@ -113,8 +117,11 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                     },
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                loading: () => const ListSkeleton(),
+                error: (e, _) => ErrorState(
+                  message: '$e',
+                  onRetry: () => ref.invalidate(productListProvider),
+                ),
               ),
             ),
           if (cart.isNotEmpty) _buildBottomBar(total),
@@ -142,12 +149,12 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   Widget _buildCartItem(SaleItemDraft item, int index) {
     final priceLabel = item.forAll
         ? 'Br ${item.priceInput.toStringAsFixed(0)} for all'
-        : '${Money.format(item.priceInput)} / ${item.unit.short}';
+        : '${Money.format(item.priceInput)} / ${Units.short(item.unit)}';
     return ListTile(
       onTap: () => _editLine(item, index),
       title: Text(item.product.name, style: AppType.title),
       subtitle: Text(
-        '${Money.qty(item.quantity)} ${item.unit.short} · $priceLabel',
+        '${Money.qty(item.quantity)} ${Units.short(item.unit)} · $priceLabel',
         style: AppType.caption,
       ),
       trailing: Row(
@@ -243,22 +250,12 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                 );
             if (mounted) {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Sale completed successfully!'),
-                  backgroundColor: AppColors.success,
-                ),
-              );
+              AppSnackBar.success(context, 'Sale completed');
             }
           } catch (e) {
             if (mounted) {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Error: $e'),
-                  backgroundColor: AppColors.danger,
-                ),
-              );
+              AppSnackBar.error(context, 'Could not complete sale');
             }
           } finally {
             if (mounted) setState(() => _submitting = false);

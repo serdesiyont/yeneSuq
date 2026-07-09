@@ -28,14 +28,35 @@ class _PaymentSheetState extends State<PaymentSheet> {
   bool _isCredit = false;
   final _customerNameController = TextEditingController();
   final _customerPhoneController = TextEditingController();
+  final _paidController = TextEditingController();
   final _noteController = TextEditingController();
 
   @override
   void dispose() {
     _customerNameController.dispose();
     _customerPhoneController.dispose();
+    _paidController.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  /// Cash received now while on credit (0 → full credit, ≥ total → fully paid).
+  double get _cashNow {
+    final v = double.tryParse(_paidController.text) ?? 0;
+    if (v < 0) return 0;
+    if (v > widget.total) return widget.total;
+    return v;
+  }
+
+  double get _creditBalance => Money.round2(widget.total - _cashNow);
+
+  String _creditButtonLabel() {
+    if (_cashNow >= widget.total) return 'Complete Sale';
+    if (_cashNow > 0) {
+      return 'Take ${Money.format(_cashNow)} · '
+          '${Money.format(_creditBalance)} on credit';
+    }
+    return 'Record as Credit';
   }
 
   @override
@@ -81,7 +102,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
               ),
               const SizedBox(width: 12),
               _MethodCard(
-                label: 'Credit',
+                label: 'Credit / Partial',
                 icon: Icons.account_balance_wallet_outlined,
                 selected: _isCredit,
                 onTap: () => setState(() => _isCredit = true),
@@ -91,9 +112,41 @@ class _PaymentSheetState extends State<PaymentSheet> {
 
           if (_isCredit) ...[
             const SizedBox(height: 20),
-            Text(
-              'Credit registered as owed by the customer',
-              style: AppType.caption.copyWith(color: AppColors.danger),
+            Text('Cash received now (optional)', style: AppType.caption),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _paidController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                prefixText: '${Money.symbol} ',
+                hintText: '0',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.dangerBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _cashNow > 0 ? 'Balance on credit' : 'Owed by customer',
+                    style: AppType.caption.copyWith(color: AppColors.danger),
+                  ),
+                  Text(
+                    Money.format(_creditBalance),
+                    style: AppType.bodyStrong.copyWith(
+                      color: AppColors.danger,
+                      fontFeatures: AppType.tabular,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             Text('Customer Name', style: AppType.caption),
@@ -136,13 +189,19 @@ class _PaymentSheetState extends State<PaymentSheet> {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               onPressed: () {
-                final status =
-                    _isCredit ? PaymentStatus.credit : PaymentStatus.paid;
-                final amountPaid = _isCredit ? 0.0 : widget.total;
+                final amountPaid = _isCredit ? _cashNow : widget.total;
+                final PaymentStatus status;
+                if (amountPaid >= widget.total) {
+                  status = PaymentStatus.paid;
+                } else if (amountPaid <= 0) {
+                  status = PaymentStatus.credit;
+                } else {
+                  status = PaymentStatus.partial;
+                }
                 final name = _customerNameController.text.trim();
                 final phone = _customerPhoneController.text.trim();
                 final note = _noteController.text.trim();
@@ -156,7 +215,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                 );
               },
               child: Text(
-                _isCredit ? 'Record as Credit' : 'Complete Sale',
+                _isCredit ? _creditButtonLabel() : 'Complete Sale',
                 style: AppType.label.copyWith(color: Colors.white),
               ),
             ),
@@ -190,7 +249,7 @@ class _MethodCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             color: selected ? AppColors.primaryContainer : AppColors.surface2,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,
               width: selected ? 1.5 : 1,

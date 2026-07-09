@@ -29,6 +29,7 @@ class TableExporter {
 
   static const _tables = [
     T.products,
+    T.productBatches,
     T.sales,
     T.saleItems,
     T.expenses,

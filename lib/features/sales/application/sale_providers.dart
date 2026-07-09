@@ -29,7 +29,10 @@ class CartNotifier extends Notifier<List<SaleItemDraft>> {
       );
       state = updated;
     } else {
-      state = [...state, SaleItemDraft(product, qty, product.sellingPrice)];
+      state = [
+        ...state,
+        SaleItemDraft(product, qty, product.sellingPrice, unit: product.unit),
+      ];
     }
   }
 
@@ -37,7 +40,7 @@ class CartNotifier extends Notifier<List<SaleItemDraft>> {
   void updateLine(
     int index, {
     required double quantity,
-    required SaleUnit unit,
+    required String unit,
     required double priceInput,
     required bool forAll,
   }) {

@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/units.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/skeletons.dart';
+import '../../../core/widgets/error_state.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/animations/fade_slide_in.dart';
 import '../../../core/animations/animated_count.dart';
 import '../data/credit.dart';
@@ -104,9 +108,11 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                     },
                   );
                 },
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                loading: () => const ListSkeleton(),
+                error: (e, _) => ErrorState(
+                  message: '$e',
+                  onRetry: _refresh,
+                ),
               ),
             ),
           ),
@@ -144,16 +150,12 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
             await ref
                 .read(creditListProvider.notifier)
                 .recordRepayment(credit.id!, amount);
-            if (mounted) Navigator.pop(context);
-          } catch (e) {
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Error: $e'),
-                  backgroundColor: AppColors.danger,
-                ),
-              );
+              Navigator.pop(context);
+              AppSnackBar.success(context, 'Payment recorded');
             }
+          } catch (e) {
+            if (mounted) AppSnackBar.error(context, 'Could not record payment');
           }
         },
       ),
@@ -286,7 +288,7 @@ class _ItemRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '${item.productName} · ${Money.qty(item.quantity)} ${item.unit.short}',
+              '${item.productName} · ${Money.qty(item.quantity)} ${Units.short(item.unit)}',
               style: AppType.caption,
             ),
           ),
@@ -314,7 +316,7 @@ class _BalanceBox extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(

@@ -5,6 +5,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/skeletons.dart';
+import '../../../core/widgets/error_state.dart';
 import '../../../core/animations/fade_slide_in.dart';
 import '../data/expense.dart';
 import '../application/expense_providers.dart';
@@ -87,8 +89,15 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
                   ),
                 ],
               ),
-              loading: () => const CircularProgressIndicator(),
-              error: (e, _) => Text('Error: $e'),
+              loading: () => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text('Total Expenses', style: AppType.caption),
+                  SizedBox(height: 8),
+                  SkeletonBox(width: 140, height: 30),
+                ],
+              ),
+              error: (e, _) => const Text('—', style: AppType.balance),
             ),
           ),
           Expanded(
@@ -119,8 +128,11 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
                   },
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              loading: () => const ListSkeleton(),
+              error: (e, _) => ErrorState(
+                message: '$e',
+                onRetry: () => ref.invalidate(expenseListProvider),
+              ),
             ),
           ),
         ],

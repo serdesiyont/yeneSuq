@@ -23,6 +23,14 @@ final dashboardSummaryProvider = FutureProvider<DashboardSummary>((ref) async {
     [startIso, endIso],
   )).first['s'] as num;
 
+  // Cost of goods sold today, from the FIFO batches the sales drew down.
+  final cogsToday = (await db.rawQuery(
+    'SELECT COALESCE(SUM(si.cogs),0) AS s FROM ${T.saleItems} si '
+    'JOIN ${T.sales} s ON s.id = si.sale_id '
+    'WHERE s.sale_date BETWEEN ? AND ?',
+    [startIso, endIso],
+  )).first['s'] as num;
+
   final expensesToday = await ExpenseRepository(db).totalBetween(startIso, endIso);
   final outstanding = await CreditRepository(db).totalOutstanding();
   final lowStock = ref.watch(lowStockCountProvider);
@@ -58,7 +66,7 @@ final dashboardSummaryProvider = FutureProvider<DashboardSummary>((ref) async {
     cashToday: cashToday.toDouble(),
     expensesToday: expensesToday,
     outstanding: outstanding,
-    profitToday: salesToday.toDouble() - expensesToday,
+    profitToday: salesToday.toDouble() - cogsToday.toDouble() - expensesToday,
     lowStockCount: lowStock,
     last7Days: last7Days,
   );

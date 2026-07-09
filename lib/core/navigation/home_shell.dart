@@ -137,7 +137,7 @@ class _NavItem extends StatelessWidget {
     final color = isActive ? AppColors.primary : AppColors.textMuted;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       child: SizedBox(
         width: 64,
         child: Column(

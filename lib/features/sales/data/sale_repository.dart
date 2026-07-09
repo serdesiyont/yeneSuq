@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/db/tables.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../../products/data/product_repository.dart';
 import 'sale.dart';
 
 class SaleRepository {
@@ -51,19 +52,24 @@ class SaleRepository {
       });
 
       for (final it in items) {
+        // Draw the sold units from the oldest batches first (FIFO) and capture
+        // what those specific goods cost, so profit = revenue − actual COGS.
+        final cogs = await ProductRepository.consumeFifo(
+          txn,
+          it.product.id!,
+          it.quantity,
+        );
         await txn.insert(T.saleItems, {
           'sale_id': saleId,
           'product_id': it.product.id,
           'product_name': it.product.name,
           'quantity': it.quantity,
-          'unit': it.unit.name,
+          'unit': it.unit,
           'unit_price': it.unitPrice,
           'line_total': it.lineTotal,
+          'cogs': cogs,
         });
-        await txn.rawUpdate(
-          'UPDATE ${T.products} SET stock_quantity = stock_quantity - ?, updated_at = ? WHERE id = ?',
-          [it.quantity, now, it.product.id],
-        );
+        await ProductRepository.syncProductFromBatches(txn, it.product.id!);
         await txn.insert(T.stockMovements, {
           'product_id': it.product.id,
           'change': -it.quantity,
@@ -94,7 +100,7 @@ class SaleRepository {
             'product_id': it.product.id,
             'product_name': it.product.name,
             'quantity': it.quantity,
-            'unit': it.unit.name,
+            'unit': it.unit,
             'unit_price': it.unitPrice,
             'line_total': it.lineTotal,
           });

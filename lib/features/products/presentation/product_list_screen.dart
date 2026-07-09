@@ -8,6 +8,8 @@ import '../../../core/widgets/notification_bell.dart';
 import '../../../core/animations/fade_slide_in.dart';
 import '../../../core/widgets/search_field.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/skeletons.dart';
+import '../../../core/widgets/error_state.dart';
 import '../data/product.dart';
 import '../application/product_providers.dart';
 import 'product_form_screen.dart';
@@ -94,8 +96,13 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                   },
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              loading: () => const ListSkeleton(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
+              ),
+              error: (e, _) => ErrorState(
+                message: '$e',
+                onRetry: () => ref.invalidate(productListProvider),
+              ),
             ),
           ),
         ],
@@ -155,7 +162,7 @@ class _ProductTile extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             color: _statusBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(Icons.inventory_2_outlined, color: _statusFg, size: 22),
         ),
