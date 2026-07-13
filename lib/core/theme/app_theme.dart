@@ -6,49 +6,45 @@ class AppType {
   static const _f = 'PlusJakartaSans';
   static const tabular = [FontFeature.tabularFigures()];
 
-  static const balance = TextStyle(
-    fontFamily: _f,
-    fontSize: 32,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
-    fontFeatures: tabular,
-    color: AppColors.textStrong,
-  );
+  // Colour-bearing styles are getters so they resolve against the active
+  // brightness each build; colourless ones stay const.
+  static TextStyle get balance => const TextStyle(
+        fontFamily: _f,
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        fontFeatures: tabular,
+      ).copyWith(color: AppColors.textStrong);
 
-  static const h1 = TextStyle(
-    fontFamily: _f,
-    fontSize: 24,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textStrong,
-  );
+  static TextStyle get h1 => const TextStyle(
+        fontFamily: _f,
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+      ).copyWith(color: AppColors.textStrong);
 
-  static const h2 = TextStyle(
-    fontFamily: _f,
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textStrong,
-  );
+  static TextStyle get h2 => const TextStyle(
+        fontFamily: _f,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ).copyWith(color: AppColors.textStrong);
 
-  static const title = TextStyle(
-    fontFamily: _f,
-    fontSize: 17,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textStrong,
-  );
+  static TextStyle get title => const TextStyle(
+        fontFamily: _f,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+      ).copyWith(color: AppColors.textStrong);
 
-  static const body = TextStyle(
-    fontFamily: _f,
-    fontSize: 15,
-    height: 1.45,
-    color: AppColors.textBody,
-  );
+  static TextStyle get body => const TextStyle(
+        fontFamily: _f,
+        fontSize: 15,
+        height: 1.45,
+      ).copyWith(color: AppColors.textBody);
 
-  static const bodyStrong = TextStyle(
-    fontFamily: _f,
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textStrong,
-  );
+  static TextStyle get bodyStrong => const TextStyle(
+        fontFamily: _f,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ).copyWith(color: AppColors.textStrong);
 
   static const label = TextStyle(
     fontFamily: _f,
@@ -57,11 +53,10 @@ class AppType {
     letterSpacing: 0.2,
   );
 
-  static const caption = TextStyle(
-    fontFamily: _f,
-    fontSize: 13,
-    color: AppColors.textMuted,
-  );
+  static TextStyle get caption => const TextStyle(
+        fontFamily: _f,
+        fontSize: 13,
+      ).copyWith(color: AppColors.textMuted);
 
   static const micro = TextStyle(
     fontFamily: _f,
@@ -70,7 +65,7 @@ class AppType {
     letterSpacing: 0.6,
   );
 
-  static TextTheme get textTheme => const TextTheme(
+  static TextTheme get textTheme => TextTheme(
         displaySmall: balance,
         headlineMedium: h1,
         titleLarge: h2,
@@ -115,54 +110,54 @@ class AppShadows {
 class AppTheme {
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      surface: AppColors.surface,
-      error: AppColors.danger,
+      seedColor: AppColors.lightPrimary,
+      primary: AppColors.lightPrimary,
+      surface: AppColors.lightSurface,
+      error: const Color(0xFFD14343),
       brightness: Brightness.light,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: AppColors.lightBackground,
       fontFamily: 'PlusJakartaSans',
       textTheme: AppType.textTheme,
       cardTheme: const CardThemeData(
-        color: AppColors.surface,
+        color: AppColors.lightSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(AppRadii.card)),
-          side: BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.lightBorder),
         ),
         margin: EdgeInsets.zero,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textStrong,
+        backgroundColor: AppColors.lightSurface,
+        foregroundColor: AppColors.lightTextStrong,
         elevation: 0,
         scrolledUnderElevation: 0.5,
         centerTitle: false,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: AppColors.lightSurface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: const BorderSide(color: AppColors.lightBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: const BorderSide(color: AppColors.lightBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.6),
         ),
       ),
       dividerTheme: const DividerThemeData(
-        color: AppColors.border,
+        color: AppColors.lightBorder,
         thickness: 1,
         space: 1,
       ),

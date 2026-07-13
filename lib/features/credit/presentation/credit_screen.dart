@@ -5,18 +5,27 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../core/widgets/period_filter.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/skeletons.dart';
 import '../../../core/widgets/error_state.dart';
-import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/animations/fade_slide_in.dart';
-import '../../../core/animations/animated_count.dart';
 import '../data/credit.dart';
 import '../data/credit_item.dart';
 import '../application/credit_providers.dart';
 import 'manual_credit_form.dart';
-import 'repayment_sheet.dart';
+import 'manage_credit_sheet.dart';
+
+Color get _owedGreen => AppColors.c15803D;
+Color get _oweOrange => AppColors.c9A3412;
+
+String _initials(String s) {
+  final parts = s.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) return '?';
+  final buf = parts.take(2).map((p) => p[0].toUpperCase()).join();
+  return buf;
+}
 
 class CreditScreen extends ConsumerStatefulWidget {
   const CreditScreen({super.key});
@@ -26,6 +35,10 @@ class CreditScreen extends ConsumerStatefulWidget {
 }
 
 class _CreditScreenState extends ConsumerState<CreditScreen> {
+  // 'given' = owed to you, 'taken' = you owe
+  String _subTab = 'given';
+  PeriodFilter _period = PeriodFilter.all;
+
   @override
   Widget build(BuildContext context) {
     final creditsAsync = ref.watch(creditListProvider);
@@ -36,54 +49,82 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
       appBar: AppBar(
         title: Text('Credit', style: AppType.h1),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            color: AppColors.primary,
-            tooltip: 'Add credit',
-            onPressed: () => _addManualCredit(context),
+          PeriodFilterButton(
+            value: _period,
+            onChanged: (p) => setState(() => _period = p),
           ),
-          const SizedBox(width: 4),
         ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Row(
               children: [
                 Expanded(
-                  child: _BalanceBox(
+                  child: _SummaryCard(
                     label: 'Owed to you',
                     value: outstanding,
-                    color: AppColors.danger,
+                    sub: 'outstanding',
+                    bg: AppColors.cF0FDF4,
+                    border: AppColors.cBBF7D0,
+                    labelColor: _owedGreen,
+                    valueColor: AppColors.c166534,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _BalanceBox(
+                  child: _SummaryCard(
                     label: 'You owe',
                     value: payable,
-                    color: AppColors.warning,
+                    sub: 'outstanding',
+                    bg: AppColors.cFFF7ED,
+                    border: AppColors.cFED7AA,
+                    labelColor: AppColors.cC2410C,
+                    valueColor: _oweOrange,
                   ),
                 ),
               ],
             ),
           ),
+          // Sub-tab toggle
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.surface2,
+                borderRadius: BorderRadius.circular(AppRadii.control),
+              ),
+              child: Row(
+                children: [
+                  _subToggle('Owed to you', 'given'),
+                  _subToggle('You owe', 'taken'),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refresh,
               child: creditsAsync.when(
                 data: (credits) {
-                  if (credits.isEmpty) {
+                  final list = credits
+                      .where((c) => c.direction == _subTab && _period.matches(c.createdAt))
+                      .toList();
+                  if (list.isEmpty) {
                     return ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
-                        const SizedBox(height: 80),
+                        const SizedBox(height: 60),
                         EmptyState(
                           icon: Icons.account_balance_wallet_outlined,
                           title: 'No credit records',
-                          hint: 'All customers have paid in full',
+                          hint: _subTab == 'given'
+                              ? 'No one owes you right now'
+                              : 'You don\'t owe anyone right now',
                           actionLabel: 'Add Credit',
                           onAction: () => _addManualCredit(context),
                         ),
@@ -93,16 +134,15 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
                   return ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
-                    itemCount: credits.length,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    itemCount: list.length,
                     itemBuilder: (context, i) {
-                      final credit = credits[i];
+                      final credit = list[i];
                       return FadeSlideIn(
                         delay: Duration(milliseconds: 40 * i),
-                        child: _CreditTile(
+                        child: _CreditCard(
                           credit: credit,
-                          onRecordPayment: () =>
-                              _recordPayment(context, credit),
+                          onManage: () => showManageCreditSheet(context, credit),
                         ),
                       );
                     },
@@ -121,6 +161,35 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     );
   }
 
+  Widget _subToggle(String label, String value) {
+    final active = _subTab == value;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _subTab = value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? AppColors.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: active
+                ? [const BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 1))]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: active ? AppColors.primary : AppColors.textMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _refresh() async {
     ref.invalidate(creditListProvider);
     ref.invalidate(totalOutstandingProvider);
@@ -135,141 +204,103 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
     );
   }
 
-  void _recordPayment(BuildContext context, Credit credit) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => RepaymentSheet(
-        credit: credit,
-        onSubmit: (amount) async {
-          try {
-            await ref
-                .read(creditListProvider.notifier)
-                .recordRepayment(credit.id!, amount);
-            if (mounted) {
-              Navigator.pop(context);
-              AppSnackBar.success(context, 'Payment recorded');
-            }
-          } catch (e) {
-            if (mounted) AppSnackBar.error(context, 'Could not record payment');
-          }
-        },
-      ),
-    );
-  }
 }
 
-class _CreditTile extends ConsumerWidget {
+class _CreditCard extends ConsumerWidget {
   final Credit credit;
-  final VoidCallback onRecordPayment;
+  final VoidCallback onManage;
 
-  const _CreditTile({
-    required this.credit,
-    required this.onRecordPayment,
-  });
+  const _CreditCard({required this.credit, required this.onManage});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isGiven = credit.isGiven;
-    final accent = isGiven ? AppColors.danger : AppColors.warning;
-    final balanceLabel = isGiven
-        ? 'Owes you ${Money.format(credit.balance)}'
-        : 'You owe ${Money.format(credit.balance)}';
+    final accent = isGiven ? _owedGreen : _oweOrange;
+    final avatarBg = isGiven ? AppColors.cD1FAE5 : AppColors.cFEF3C7;
+    final avatarFg = isGiven ? _owedGreen : AppColors.cB45309;
     final items = ref.watch(creditItemsProvider(credit.id!)).value ?? const [];
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            isGiven ? Icons.call_made : Icons.call_received,
-                            size: 14,
-                            color: accent,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            isGiven ? 'Given' : 'Taken',
-                            style: AppType.micro.copyWith(color: accent),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(credit.customerName, style: AppType.title),
-                      if (credit.customerPhone != null)
-                        Text(credit.customerPhone!, style: AppType.caption),
-                    ],
-                  ),
-                ),
-                credit.isOpen ? StatusChip.open() : StatusChip.settled(),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  balanceLabel,
-                  style: AppType.bodyStrong.copyWith(color: accent),
-                ),
-                Text(
-                  'of ${Money.format(credit.originalAmount)}',
-                  style: AppType.caption,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: credit.progress),
-              duration: const Duration(milliseconds: 500),
-              builder: (context, value, child) {
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: value,
-                    backgroundColor: AppColors.surface2,
-                    color: AppColors.success,
-                    minHeight: 8,
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Paid ${Money.format(credit.amountPaid)}',
-              style: AppType.caption,
-            ),
-            if (items.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              ...items.map((it) => _ItemRow(item: it)),
-            ],
-            if (credit.isOpen) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: TonalButton(
-                  label: 'Record Payment',
-                  onPressed: onRecordPayment,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: avatarBg, shape: BoxShape.circle),
+                child: Text(_initials(credit.customerName),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: avatarFg)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(credit.customerName, style: AppType.title),
+                    if (credit.note != null && credit.note!.isNotEmpty)
+                      Text(credit.note!, style: AppType.caption)
+                    else if (credit.customerPhone != null)
+                      Text(credit.customerPhone!, style: AppType.caption),
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
+              Text(
+                Money.format(credit.balance),
+                style: AppType.h2.copyWith(color: accent, fontWeight: FontWeight.w800),
+              ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              credit.isOpen ? StatusChip.open() : StatusChip.settled(),
+              Text('of ${Money.format(credit.originalAmount)}', style: AppType.caption),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: credit.progress),
+            duration: const Duration(milliseconds: 500),
+            builder: (context, value, child) {
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: value,
+                  backgroundColor: AppColors.surface2,
+                  color: AppColors.success,
+                  minHeight: 8,
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 4),
+          Text('Paid ${Money.format(credit.amountPaid)}', style: AppType.caption),
+          if (items.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            ...items.map((it) => _ItemRow(item: it)),
           ],
-        ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: TonalButton(
+              label: 'Manage credit',
+              onPressed: onManage,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -299,39 +330,51 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-class _BalanceBox extends StatelessWidget {
+class _SummaryCard extends StatelessWidget {
   final String label;
   final double value;
-  final Color color;
+  final String sub;
+  final Color bg;
+  final Color border;
+  final Color labelColor;
+  final Color valueColor;
 
-  const _BalanceBox({
+  const _SummaryCard({
     required this.label,
     required this.value,
-    required this.color,
+    required this.sub,
+    required this.bg,
+    required this.border,
+    required this.labelColor,
+    required this.valueColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppType.caption),
-          const SizedBox(height: 4),
-          AnimatedCount(
-            value: value,
-            money: true,
-            style: AppType.h2.copyWith(
-              color: color,
+          Text(label,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: labelColor)),
+          const SizedBox(height: 6),
+          Text(
+            Money.format(value),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: valueColor,
               fontFeatures: AppType.tabular,
             ),
           ),
+          const SizedBox(height: 2),
+          Text(sub, style: TextStyle(fontSize: 12, color: labelColor.withValues(alpha: 0.8))),
         ],
       ),
     );

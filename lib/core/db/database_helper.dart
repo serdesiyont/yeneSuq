@@ -6,7 +6,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const _dbName = 'judah.db';
-  static const _dbVersion = 5;
+  static const _dbVersion = 6;
 
   Database? _db;
 
@@ -24,7 +24,7 @@ class DatabaseHelper {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: (db, version) async {
-        for (final stmt in _ddl) {
+        for (final stmt in ddl) {
           await db.execute(stmt);
         }
       },
@@ -82,11 +82,20 @@ class DatabaseHelper {
             "ALTER TABLE products ADD COLUMN unit TEXT NOT NULL DEFAULT 'units'",
           );
         }
+        if (oldV < 6) {
+          // credit_payments becomes a full credit event log: payments plus
+          // lent/borrowed additions, each with an optional note.
+          await db.execute(
+            "ALTER TABLE credit_payments ADD COLUMN kind TEXT NOT NULL DEFAULT 'payment'",
+          );
+          await db.execute('ALTER TABLE credit_payments ADD COLUMN note TEXT');
+        }
       },
     );
   }
 
-  static final List<String> _ddl = [
+  /// Full schema; public so tests can build an in-memory copy.
+  static final List<String> ddl = [
     '''CREATE TABLE products (
       id                 INTEGER PRIMARY KEY AUTOINCREMENT,
       name               TEXT    NOT NULL,
@@ -159,6 +168,8 @@ class DatabaseHelper {
       credit_id    INTEGER NOT NULL,
       amount       REAL    NOT NULL,
       payment_date TEXT    NOT NULL,
+      kind         TEXT    NOT NULL DEFAULT 'payment',
+      note         TEXT,
       FOREIGN KEY (credit_id) REFERENCES credits(id) ON DELETE CASCADE
     )''',
     '''CREATE TABLE stock_movements (

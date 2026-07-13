@@ -162,7 +162,7 @@ class _SaleLineSheetState extends ConsumerState<_SaleLineSheet> {
               onPressed: () {
                 if (_qty <= 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('Quantity must be greater than 0'),
                       backgroundColor: AppColors.danger,
                     ),

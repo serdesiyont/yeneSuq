@@ -40,7 +40,8 @@ class SummaryBuilder {
       [dayKey],
     );
     final dayCreditCollected = await _scalar(
-      'SELECT COALESCE(SUM(amount),0) FROM ${T.creditPayments} WHERE date(payment_date)=?',
+      "SELECT COALESCE(SUM(amount),0) FROM ${T.creditPayments} "
+      "WHERE date(payment_date)=? AND kind='payment'",
       [dayKey],
     );
     final dayProfit = daySales - dayExpenses;

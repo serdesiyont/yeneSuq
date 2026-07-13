@@ -52,6 +52,42 @@ class ReportRepository {
     return r.first;
   }
 
+  /// One-shot P&L + activity snapshot for the period. Gross profit uses the
+  /// FIFO cost captured on each sale line (`cogs`), so it reflects real margin.
+  Future<Map<String, Object?>> overview(String fromIso, String toIso) async {
+    final sales = await db.rawQuery('''
+      SELECT COUNT(*) AS sale_count,
+             COALESCE(SUM(total_amount),0) AS revenue,
+             COALESCE(AVG(total_amount),0) AS avg_sale,
+             COALESCE(SUM(balance),0)      AS receivables
+      FROM ${T.sales} WHERE sale_date BETWEEN ? AND ?
+    ''', [fromIso, toIso]);
+    final items = await db.rawQuery('''
+      SELECT COALESCE(SUM(si.quantity),0) AS items_sold,
+             COALESCE(SUM(si.cogs),0)     AS cogs
+      FROM ${T.saleItems} si
+      JOIN ${T.sales} s ON s.id = si.sale_id
+      WHERE s.sale_date BETWEEN ? AND ?
+    ''', [fromIso, toIso]);
+    final exp = await db.rawQuery('''
+      SELECT COALESCE(SUM(amount),0) AS expenses
+      FROM ${T.expenses} WHERE expense_date BETWEEN ? AND ?
+    ''', [fromIso, toIso]);
+    return {...sales.first, ...items.first, ...exp.first};
+  }
+
+  /// Current stock snapshot (not period-bound): value at cost, product count,
+  /// and how many products are at/under their low-stock threshold.
+  Future<Map<String, Object?>> inventory() async {
+    final r = await db.rawQuery('''
+      SELECT COALESCE(SUM(stock_quantity * cost_price),0) AS stock_value,
+             COUNT(*) AS product_count,
+             COALESCE(SUM(CASE WHEN stock_quantity <= low_stock_threshold THEN 1 ELSE 0 END),0) AS low_stock
+      FROM ${T.products} WHERE is_archived = 0
+    ''');
+    return r.first;
+  }
+
   Future<List<Map<String, Object?>>> expensesByCategory(
     String fromIso,
     String toIso,

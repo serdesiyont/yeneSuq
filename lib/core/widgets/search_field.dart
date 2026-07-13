@@ -39,7 +39,7 @@ class _SearchFieldState extends State<SearchField> {
       onChanged: widget.onChanged,
       decoration: InputDecoration(
         hintText: widget.hintText,
-        prefixIcon: const Icon(Icons.search, color: AppColors.textMuted),
+        prefixIcon: Icon(Icons.search, color: AppColors.textMuted),
         filled: true,
         fillColor: AppColors.surface2,
         border: OutlineInputBorder(

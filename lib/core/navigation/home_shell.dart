@@ -3,10 +3,13 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/products/presentation/product_list_screen.dart';
+import '../../features/products/presentation/add_product_sheet.dart';
+import '../../features/sales/presentation/sales_screen.dart';
+import '../../features/sales/presentation/record_sale_sheet.dart';
 import '../../features/expenses/presentation/expense_screen.dart';
+import '../../features/expenses/presentation/add_expense_sheet.dart';
 import '../../features/credit/presentation/credit_screen.dart';
-import '../../features/sales/presentation/new_sale_screen.dart';
-import '../animations/page_transitions.dart';
+import '../../features/credit/presentation/manual_credit_form.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -21,6 +24,7 @@ class _HomeShellState extends State<HomeShell> {
   final List<Widget> _pages = const [
     DashboardScreen(),
     ProductListScreen(),
+    SalesScreen(),
     ExpenseScreen(),
     CreditScreen(),
   ];
@@ -32,73 +36,25 @@ class _HomeShellState extends State<HomeShell> {
         index: _currentIndex,
         children: _pages,
       ),
-      floatingActionButton: Transform.translate(
-        offset: const Offset(0, 14),
-        child: SizedBox(
-          height: 58,
-          width: 58,
-          child: FloatingActionButton(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            highlightElevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-            onPressed: _openNewSale,
-            child: const Icon(Icons.add, size: 30),
-          ),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: _buildFab(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: BottomAppBar(
         color: AppColors.surface,
         surfaceTintColor: AppColors.surface,
         elevation: 0,
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
         height: 68,
         padding: EdgeInsets.zero,
         child: DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.border)),
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _NavItem(
-                icon: Icons.space_dashboard_outlined,
-                activeIcon: Icons.space_dashboard,
-                label: 'Dashboard',
-                index: 0,
-                currentIndex: _currentIndex,
-                onTap: () => setState(() => _currentIndex = 0),
-              ),
-              _NavItem(
-                icon: Icons.inventory_2_outlined,
-                activeIcon: Icons.inventory_2,
-                label: 'Products',
-                index: 1,
-                currentIndex: _currentIndex,
-                onTap: () => setState(() => _currentIndex = 1),
-              ),
-              const SizedBox(width: 64),
-              _NavItem(
-                icon: Icons.receipt_long_outlined,
-                activeIcon: Icons.receipt_long,
-                label: 'Expenses',
-                index: 2,
-                currentIndex: _currentIndex,
-                onTap: () => setState(() => _currentIndex = 2),
-              ),
-              _NavItem(
-                icon: Icons.account_balance_wallet_outlined,
-                activeIcon: Icons.account_balance_wallet,
-                label: 'Credit',
-                index: 3,
-                currentIndex: _currentIndex,
-                onTap: () => setState(() => _currentIndex = 3),
-              ),
+              _NavItem(icon: Icons.space_dashboard_outlined, activeIcon: Icons.space_dashboard, label: 'Home', index: 0, currentIndex: _currentIndex, onTap: () => _go(0)),
+              _NavItem(icon: Icons.inventory_2_outlined, activeIcon: Icons.inventory_2, label: 'Products', index: 1, currentIndex: _currentIndex, onTap: () => _go(1)),
+              _NavItem(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: 'Sales', index: 2, currentIndex: _currentIndex, onTap: () => _go(2)),
+              _NavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'Expenses', index: 3, currentIndex: _currentIndex, onTap: () => _go(3)),
+              _NavItem(icon: Icons.credit_card_outlined, activeIcon: Icons.credit_card, label: 'Credits', index: 4, currentIndex: _currentIndex, onTap: () => _go(4)),
             ],
           ),
         ),
@@ -106,11 +62,44 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  void _openNewSale() {
-    Navigator.push(
-      context,
-      FadeThroughPageRoute(builder: (_) => const NewSaleScreen()),
+  void _go(int i) => setState(() => _currentIndex = i);
+
+  /// The FAB adds the thing relevant to the current tab. The dashboard has none
+  /// (matches ShopTrack). Each destination is an existing add flow.
+  Widget? _buildFab() {
+    if (_currentIndex == 0) return null;
+    return SizedBox(
+      height: 56,
+      width: 56,
+      child: FloatingActionButton(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        shape: const CircleBorder(),
+        onPressed: _onFabPressed,
+        child: const Icon(Icons.add, size: 28),
+      ),
     );
+  }
+
+  /// Each tab's add action. Products, Sales & Expenses use the web-style
+  /// bottom-sheet modals; Credit keeps its richer full-screen flow (credit
+  /// line-items / direction) to preserve functionality.
+  void _onFabPressed() {
+    switch (_currentIndex) {
+      case 1:
+        showAddProductSheet(context);
+        break;
+      case 2:
+        showRecordSaleSheet(context);
+        break;
+      case 3:
+        showAddExpenseSheet(context);
+        break;
+      case 4:
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const ManualCreditForm()));
+        break;
+    }
   }
 }
 
@@ -135,11 +124,10 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isActive = index == currentIndex;
     final color = isActive ? AppColors.primary : AppColors.textMuted;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        width: 64,
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
@@ -147,26 +135,17 @@ class _NavItem extends StatelessWidget {
             AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               decoration: BoxDecoration(
-                color: isActive
-                    ? AppColors.primaryContainer
-                    : Colors.transparent,
+                color: isActive ? AppColors.primaryContainer : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Icon(
-                isActive ? activeIcon : icon,
-                color: color,
-                size: 24,
-              ),
+              child: Icon(isActive ? activeIcon : icon, color: color, size: 22),
             ),
             const SizedBox(height: 4),
             Text(
               label,
-              style: AppType.label.copyWith(
-                color: color,
-                fontSize: 11,
-              ),
+              style: AppType.label.copyWith(color: color, fontSize: 10),
             ),
           ],
         ),

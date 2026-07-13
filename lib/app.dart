@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/db/db_providers.dart';
 import 'core/navigation/home_shell.dart';
+import 'features/onboarding/application/onboarding_providers.dart';
+import 'features/onboarding/presentation/onboarding_screen.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -11,14 +14,26 @@ class App extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final db = ref.watch(databaseProvider);
+    final mode = ref.watch(themeModeProvider);
+    // Keep the static palette in sync with the active mode before building.
+    AppColors.brightness =
+        mode == ThemeMode.dark ? Brightness.dark : Brightness.light;
 
     return MaterialApp(
       title: 'Judiah',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      themeMode: ThemeMode.light,
+      darkTheme: AppTheme.dark,
+      themeMode: mode,
       home: db.when(
-        data: (_) => const HomeShell(),
+        data: (_) {
+          final onboarded = ref.watch(onboardedProvider);
+          return onboarded.when(
+            data: (done) => done ? const HomeShell() : const OnboardingScreen(),
+            loading: () => const _SplashScreen(),
+            error: (e, _) => _ErrorScreen(message: '$e'),
+          );
+        },
         loading: () => const _SplashScreen(),
         error: (e, _) => _ErrorScreen(message: '$e'),
       ),

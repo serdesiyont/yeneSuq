@@ -64,12 +64,23 @@ class CartNotifier extends Notifier<List<SaleItemDraft>> {
     state = updated;
   }
 
+  /// Replaces the whole cart in one shot (used by the record-sale sheet).
+  void setAll(List<SaleItemDraft> items) => state = List.of(items);
+
   void clear() => state = [];
 }
 
 final cartTotalProvider = Provider<double>(
   (ref) => ref.watch(cartProvider).fold(0.0, (s, it) => s + it.lineTotal),
 );
+
+/// The line items of one sale (products, qty, price) — used by the sales list
+/// (first product name) and the sale-detail sheet.
+final saleItemsProvider =
+    FutureProvider.family<List<SaleItem>, int>((ref, saleId) {
+  ref.watch(salesListProvider);
+  return ref.watch(saleRepositoryProvider).getSaleItems(saleId);
+});
 
 final salesListProvider = AsyncNotifierProvider<SalesListNotifier, List<Sale>>(
   SalesListNotifier.new,

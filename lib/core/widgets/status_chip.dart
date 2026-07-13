@@ -18,19 +18,19 @@ class StatusChip extends StatelessWidget {
     this.pulse = false,
   });
 
-  factory StatusChip.paid() => const StatusChip(
+  factory StatusChip.paid() => StatusChip(
         text: 'PAID',
         bg: AppColors.successBg,
         fg: AppColors.success,
       );
 
-  factory StatusChip.partial() => const StatusChip(
+  factory StatusChip.partial() => StatusChip(
         text: 'PARTIAL',
         bg: AppColors.warningBg,
         fg: AppColors.warning,
       );
 
-  factory StatusChip.credit() => const StatusChip(
+  factory StatusChip.credit() => StatusChip(
         text: 'CREDIT',
         bg: AppColors.dangerBg,
         fg: AppColors.danger,
@@ -49,19 +49,19 @@ class StatusChip extends StatelessWidget {
         pulse: true,
       );
 
-  factory StatusChip.outOfStock() => const StatusChip(
+  factory StatusChip.outOfStock() => StatusChip(
         text: 'Out',
         bg: AppColors.dangerBg,
         fg: AppColors.danger,
       );
 
-  factory StatusChip.open() => const StatusChip(
+  factory StatusChip.open() => StatusChip(
         text: 'OPEN',
         bg: AppColors.warningBg,
         fg: AppColors.warning,
       );
 
-  factory StatusChip.settled() => const StatusChip(
+  factory StatusChip.settled() => StatusChip(
         text: 'SETTLED',
         bg: AppColors.successBg,
         fg: AppColors.success,

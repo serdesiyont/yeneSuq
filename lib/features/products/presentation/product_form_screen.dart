@@ -22,7 +22,7 @@ class ProductFormScreen extends ConsumerStatefulWidget {
 class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
-  late final TextEditingController _categoryController;
+  String? _category;
   late final TextEditingController _costPriceController;
   late final TextEditingController _sellingPriceController;
   late final TextEditingController _stockController;
@@ -34,8 +34,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.product?.name ?? '');
-    _categoryController =
-        TextEditingController(text: widget.product?.category ?? '');
+    _category = widget.product?.category;
     _costPriceController = TextEditingController(
       text: widget.product != null ? widget.product!.costPrice.toString() : '',
     );
@@ -58,7 +57,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _categoryController.dispose();
     _costPriceController.dispose();
     _sellingPriceController.dispose();
     _stockController.dispose();
@@ -89,10 +87,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             const SizedBox(height: 16),
             _buildLabel('Category'),
             const SizedBox(height: 8),
-            TextFormField(
-              controller: _categoryController,
-              decoration: const InputDecoration(hintText: 'Optional'),
-            ),
+            _buildCategoryDropdown(),
             const SizedBox(height: 16),
             _buildLabel('Sold by (unit)'),
             const SizedBox(height: 8),
@@ -140,11 +135,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildLabel(isEditing ? 'Stock (use Restock)' : 'Stock Quantity'),
+                      _buildLabel('Stock Quantity'),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _stockController,
-                        enabled: !isEditing,
                         keyboardType:
                             const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(hintText: '0'),
@@ -185,6 +179,24 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   Widget _buildLabel(String text) {
     return Text(text, style: AppType.caption);
+  }
+
+  Widget _buildCategoryDropdown() {
+    final categories = ref.watch(categoriesProvider).value ?? const <String>[];
+    final options = [
+      ...categories,
+      // Keep a legacy category that's no longer in settings selectable.
+      if (_category != null && !categories.contains(_category)) _category!,
+    ];
+    return DropdownButtonFormField<String?>(
+      initialValue: _category,
+      decoration: const InputDecoration(hintText: 'Optional'),
+      items: [
+        const DropdownMenuItem(value: null, child: Text('None')),
+        for (final c in options) DropdownMenuItem(value: c, child: Text(c)),
+      ],
+      onChanged: (v) => setState(() => _category = v),
+    );
   }
 
   Widget _buildUnitSelector() {
@@ -228,9 +240,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final product = Product(
       id: widget.product?.id,
       name: _nameController.text.trim(),
-      category: _categoryController.text.trim().isEmpty
-          ? null
-          : _categoryController.text.trim(),
+      category: _category,
       costPrice: double.parse(_costPriceController.text),
       sellingPrice: double.parse(_sellingPriceController.text),
       stockQuantity: double.parse(_stockController.text),

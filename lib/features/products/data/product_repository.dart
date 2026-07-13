@@ -50,9 +50,10 @@ class ProductRepository {
     });
   }
 
-  /// Updates the product row and, so an edited price actually sticks, mirrors
-  /// the new cost/selling price onto the current (oldest remaining) batch —
-  /// otherwise the next sale's FIFO price sync would revert the change.
+  /// Updates the product row and reconciles its FIFO batches so an edited
+  /// price and stock level actually stick — otherwise the next sale's FIFO
+  /// sync would recompute both from the batches and revert the change. A stock
+  /// increase adds a batch at the edited price; a decrease draws down FIFO.
   Future<void> update(Product p) async {
     await db.transaction((txn) async {
       await txn.update(
@@ -61,6 +62,38 @@ class ProductRepository {
         where: 'id = ?',
         whereArgs: [p.id],
       );
+
+      // Reconcile batch quantity to the edited stock level.
+      final totals = await txn.rawQuery(
+        'SELECT COALESCE(SUM(qty_remaining), 0) AS s FROM ${T.productBatches} WHERE product_id = ?',
+        [p.id],
+      );
+      final current = (totals.first['s'] as num).toDouble();
+      final delta = p.stockQuantity - current;
+      final now = Dates.nowIso();
+      if (delta > 1e-9) {
+        await txn.insert(T.productBatches, {
+          'product_id': p.id,
+          'cost_price': p.costPrice,
+          'selling_price': p.sellingPrice,
+          'qty_received': delta,
+          'qty_remaining': delta,
+          'created_at': now,
+        });
+        await txn.insert(T.stockMovements, {
+          'product_id': p.id, 'change': delta, 'reason': 'adjustment',
+          'reference_id': null, 'created_at': now,
+        });
+      } else if (delta < -1e-9) {
+        await consumeFifo(txn, p.id!, -delta);
+        await txn.insert(T.stockMovements, {
+          'product_id': p.id, 'change': delta, 'reason': 'adjustment',
+          'reference_id': null, 'created_at': now,
+        });
+      }
+
+      // Mirror the edited price onto the oldest remaining batch, then resync
+      // the denormalised stock/price from the batches.
       final oldest = await txn.query(
         T.productBatches,
         columns: ['id'],
@@ -77,6 +110,7 @@ class ProductRepository {
           whereArgs: [oldest.first['id']],
         );
       }
+      await syncProductFromBatches(txn, p.id!);
     });
   }
 

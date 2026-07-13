@@ -13,9 +13,14 @@ import '../../../core/animations/fade_slide_in.dart';
 import '../../../core/animations/page_transitions.dart';
 import '../../credit/application/credit_providers.dart';
 import '../../credit/presentation/credit_screen.dart';
+import '../../products/application/product_providers.dart';
+import '../../products/data/product.dart';
 import '../../products/presentation/product_list_screen.dart';
 import '../../reports/presentation/reports_screen.dart';
+import '../../sales/application/sale_providers.dart';
+import '../../sales/data/sale.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../onboarding/application/onboarding_providers.dart';
 import '../application/dashboard_providers.dart';
 import '../data/dashboard_summary.dart';
 
@@ -26,6 +31,9 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     final openCredits = ref.watch(openCreditCountProvider);
+    final storeName = ref.watch(storeNameProvider).value ?? 'My Shop';
+    final recentSales = ref.watch(salesListProvider).value ?? const <Sale>[];
+    final lowStock = ref.watch(lowStockProductsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -60,7 +68,13 @@ class DashboardScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                FadeSlideIn(child: _HeroCard(summary: summary)),
+                FadeSlideIn(
+                  child: _HeroCard(
+                    summary: summary,
+                    storeName: storeName,
+                    onEditName: () => _editStoreName(context, ref, storeName),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 40),
@@ -108,6 +122,20 @@ class DashboardScreen extends ConsumerWidget {
                   delay: const Duration(milliseconds: 120),
                   child: _WeeklyChart(days: summary.last7Days),
                 ),
+                if (recentSales.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 160),
+                    child: _RecentSales(sales: recentSales.take(3).toList()),
+                  ),
+                ],
+                if (lowStock.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 200),
+                    child: _LowStockAlert(products: lowStock),
+                  ),
+                ],
                 const SizedBox(height: 24),
               ],
             ),
@@ -142,12 +170,53 @@ class DashboardScreen extends ConsumerWidget {
     FadeThroughPageRoute(builder: (_) => const SettingsScreen()),
   );
 
+  Future<void> _editStoreName(
+    BuildContext context,
+    WidgetRef ref,
+    String current,
+  ) async {
+    final controller = TextEditingController(text: current);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Store name'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(hintText: 'My Shop'),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    final trimmed = name?.trim();
+    if (trimmed == null || trimmed.isEmpty || trimmed == current) return;
+    await ref.read(shopSettingsRepositoryProvider).setStoreName(trimmed);
+    ref.invalidate(storeNameProvider);
+  }
+
 }
 
 /// Gradient headline card — the signature element from the Figma Samples design.
 class _HeroCard extends StatelessWidget {
   final DashboardSummary summary;
-  const _HeroCard({required this.summary});
+  final String storeName;
+  final VoidCallback onEditName;
+  const _HeroCard({
+    required this.summary,
+    required this.storeName,
+    required this.onEditName,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -170,10 +239,42 @@ class _HeroCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Today',
-                style: AppType.bodyStrong.copyWith(color: Colors.white),
+              Flexible(
+                child: InkWell(
+                  onTap: onEditName,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.storefront, size: 16, color: Colors.white),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          storeName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppType.bodyStrong.copyWith(color: Colors.white),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 14,
+                        color: Colors.white.withValues(alpha: 0.7),
+                      ),
+                    ],
+                  ),
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -277,6 +378,108 @@ class _HeroDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Container(width: 1, height: 34, color: Colors.white24);
+}
+
+String _initials(String s) {
+  final parts = s.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) return '?';
+  return parts.take(2).map((p) => p[0].toUpperCase()).join();
+}
+
+class _RecentSales extends StatelessWidget {
+  final List<Sale> sales;
+  const _RecentSales({required this.sales});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Recent Sales', style: AppType.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          for (final s in sales) Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.cDCFCE7, shape: BoxShape.circle),
+                  child: Text(_initials(s.customerName ?? 'Walk-in'),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.c15803D)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.customerName ?? 'Walk-in',
+                          style: AppType.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(Dates.pretty(s.saleDate), style: AppType.caption),
+                    ],
+                  ),
+                ),
+                Text(
+                  Money.format(s.totalAmount),
+                  style: AppType.bodyStrong.copyWith(
+                    color: AppColors.c15803D,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppType.tabular,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LowStockAlert extends StatelessWidget {
+  final List<Product> products;
+  const _LowStockAlert({required this.products});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cFEF9C3,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: AppColors.cFDE68A),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, size: 20, color: AppColors.cB45309),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Low Stock Alert',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.c92400E)),
+                const SizedBox(height: 2),
+                Text(
+                  products.map((p) => p.name).join(' · '),
+                  style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.cA16207),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _WeeklyChart extends StatelessWidget {

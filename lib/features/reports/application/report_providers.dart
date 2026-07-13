@@ -76,6 +76,58 @@ class ExpenseByCategory {
       );
 }
 
+class ReportOverview {
+  final int saleCount;
+  final double revenue;
+  final double avgSale;
+  final double receivables;
+  final double itemsSold;
+  final double cogs;
+  final double expenses;
+
+  const ReportOverview({
+    required this.saleCount,
+    required this.revenue,
+    required this.avgSale,
+    required this.receivables,
+    required this.itemsSold,
+    required this.cogs,
+    required this.expenses,
+  });
+
+  double get grossProfit => revenue - cogs;
+  double get netProfit => grossProfit - expenses;
+  double get margin => revenue <= 0 ? 0 : (netProfit / revenue) * 100;
+
+  factory ReportOverview.fromMap(Map<String, Object?> m) => ReportOverview(
+        saleCount: (m['sale_count'] as num).toInt(),
+        revenue: (m['revenue'] as num).toDouble(),
+        avgSale: (m['avg_sale'] as num).toDouble(),
+        receivables: (m['receivables'] as num).toDouble(),
+        itemsSold: (m['items_sold'] as num).toDouble(),
+        cogs: (m['cogs'] as num).toDouble(),
+        expenses: (m['expenses'] as num).toDouble(),
+      );
+}
+
+class InventorySnapshot {
+  final double stockValue;
+  final int productCount;
+  final int lowStock;
+
+  const InventorySnapshot({
+    required this.stockValue,
+    required this.productCount,
+    required this.lowStock,
+  });
+
+  factory InventorySnapshot.fromMap(Map<String, Object?> m) => InventorySnapshot(
+        stockValue: (m['stock_value'] as num).toDouble(),
+        productCount: (m['product_count'] as num).toInt(),
+        lowStock: (m['low_stock'] as num).toInt(),
+      );
+}
+
 class ReportPeriodNotifier extends Notifier<(String, String)> {
   @override
   (String, String) build() {
@@ -126,4 +178,15 @@ final expensesByCategoryProvider =
   final repo = ref.watch(reportRepositoryProvider);
   final rows = await repo.expensesByCategory(period.$1, period.$2);
   return rows.map(ExpenseByCategory.fromMap).toList();
+});
+
+final reportOverviewProvider = FutureProvider<ReportOverview>((ref) async {
+  final period = ref.watch(reportPeriodProvider);
+  final repo = ref.watch(reportRepositoryProvider);
+  return ReportOverview.fromMap(await repo.overview(period.$1, period.$2));
+});
+
+final inventorySnapshotProvider = FutureProvider<InventorySnapshot>((ref) async {
+  final repo = ref.watch(reportRepositoryProvider);
+  return InventorySnapshot.fromMap(await repo.inventory());
 });

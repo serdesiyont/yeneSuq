@@ -42,8 +42,27 @@ class CreditListNotifier extends AsyncNotifier<List<Credit>> {
     _invalidateAll();
   }
 
-  Future<void> recordRepayment(int creditId, double amount) async {
-    await _repo.recordRepayment(creditId, amount);
+  Future<void> recordRepayment(int creditId, double amount, {String? note}) async {
+    await _repo.recordRepayment(creditId, amount, note: note);
+    _invalidateAll();
+  }
+
+  /// Adds more credit for a person in [direction] ('given' / 'taken'), netting
+  /// against their open balance the other way, then growing/starting one.
+  Future<void> addForPerson({
+    required String customerName,
+    String? phone,
+    required double amount,
+    required String direction,
+    String? note,
+  }) async {
+    await _repo.addForPerson(
+      customerName: customerName,
+      phone: phone,
+      amount: amount,
+      direction: direction,
+      note: note,
+    );
     _invalidateAll();
   }
 
@@ -64,6 +83,15 @@ final totalOutstandingProvider = FutureProvider<double>((ref) async {
 final totalPayableProvider = FutureProvider<double>((ref) async {
   final db = ref.watch(databaseProvider).requireValue;
   return CreditRepository(db).totalPayable();
+});
+
+/// Credit event history for a person — payments, lent and borrowed entries
+/// across all their credit records (newest first).
+final creditHistoryProvider =
+    FutureProvider.family<List<CreditEvent>, String>((ref, customerName) {
+  ref.watch(creditListProvider);
+  final db = ref.watch(databaseProvider).requireValue;
+  return CreditRepository(db).getHistory(customerName);
 });
 
 /// Product lines attached to a credit (empty when none).

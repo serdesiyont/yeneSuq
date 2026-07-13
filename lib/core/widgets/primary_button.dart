@@ -113,7 +113,7 @@ class OutlineButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadii.control),
             ),
-            side: const BorderSide(color: AppColors.border, width: 1.5),
+            side: BorderSide(color: AppColors.border, width: 1.5),
             textStyle: AppType.label,
           ),
           onPressed: onPressed,
