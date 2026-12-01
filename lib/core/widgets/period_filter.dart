@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../i18n/strings.dart';
 
 /// A time-window filter shared by the Products, Sales and Credit screens —
 /// mirrors the Today/Week/Month/Year menu on the Expenses screen but filters
@@ -10,11 +11,11 @@ enum PeriodFilter { all, today, week, month, year }
 
 extension PeriodFilterX on PeriodFilter {
   String get label => switch (this) {
-        PeriodFilter.all => 'All time',
-        PeriodFilter.today => 'Today',
-        PeriodFilter.week => 'This Week',
-        PeriodFilter.month => 'This Month',
-        PeriodFilter.year => 'This Year',
+        PeriodFilter.all => tr('All time'),
+        PeriodFilter.today => tr('Today'),
+        PeriodFilter.week => tr('This Week'),
+        PeriodFilter.month => tr('This Month'),
+        PeriodFilter.year => tr('This Year'),
       };
 
   /// Window start, or null for [PeriodFilter.all].

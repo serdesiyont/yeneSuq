@@ -10,6 +10,7 @@ class ShopSettingsRepository {
   static const _kStoreName = 'store_name';
   static const _kOnboarded = 'onboarded';
   static const _kThemeMode = 'theme_mode';
+  static const _kLocale = 'locale';
 
   Future<String?> _get(String key) async {
     final rows = await db.query(
@@ -38,4 +39,8 @@ class ShopSettingsRepository {
   /// 'dark' or 'light'; defaults to light.
   Future<bool> isDarkMode() async => (await _get(_kThemeMode)) == 'dark';
   Future<void> setDarkMode(bool dark) => _set(_kThemeMode, dark ? 'dark' : 'light');
+
+  /// 'am' or 'en'; defaults to English.
+  Future<bool> isAmharic() async => (await _get(_kLocale)) == 'am';
+  Future<void> setAmharic(bool am) => _set(_kLocale, am ? 'am' : 'en');
 }

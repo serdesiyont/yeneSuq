@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -47,7 +48,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Credit', style: AppType.h1),
+        title: Text(tr('Credit'), style: AppType.h1),
         actions: [
           PeriodFilterButton(
             value: _period,
@@ -64,9 +65,9 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               children: [
                 Expanded(
                   child: _SummaryCard(
-                    label: 'Owed to you',
+                    label: tr('Given'),
                     value: outstanding,
-                    sub: 'outstanding',
+                    sub: tr('outstanding'),
                     bg: AppColors.cF0FDF4,
                     border: AppColors.cBBF7D0,
                     labelColor: _owedGreen,
@@ -76,9 +77,10 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _SummaryCard(
-                    label: 'You owe',
+                    label: tr('Taken'),
                     value: payable,
-                    sub: 'outstanding',
+      
+                    sub: tr('outstanding'),
                     bg: AppColors.cFFF7ED,
                     border: AppColors.cFED7AA,
                     labelColor: AppColors.cC2410C,
@@ -99,8 +101,8 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               ),
               child: Row(
                 children: [
-                  _subToggle('Owed to you', 'given'),
-                  _subToggle('You owe', 'taken'),
+                  _subToggle(tr('Owed to you'), 'given'),
+                  _subToggle(tr('You owe'), 'taken'),
                 ],
               ),
             ),
@@ -121,11 +123,11 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
                         const SizedBox(height: 60),
                         EmptyState(
                           icon: Icons.account_balance_wallet_outlined,
-                          title: 'No credit records',
+                          title: tr('No credit records'),
                           hint: _subTab == 'given'
-                              ? 'No one owes you right now'
-                              : 'You don\'t owe anyone right now',
-                          actionLabel: 'Add Credit',
+                              ? tr('No one owes you right now')
+                              : tr('You don\'t owe anyone right now'),
+                          actionLabel: tr('Add Credit'),
                           onAction: () => _addManualCredit(context),
                         ),
                       ],
@@ -267,7 +269,7 @@ class _CreditCard extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               credit.isOpen ? StatusChip.open() : StatusChip.settled(),
-              Text('of ${Money.format(credit.originalAmount)}', style: AppType.caption),
+              Text('${tr('of')} ${Money.format(credit.originalAmount)}', style: AppType.caption),
             ],
           ),
           const SizedBox(height: 10),
@@ -287,7 +289,7 @@ class _CreditCard extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 4),
-          Text('Paid ${Money.format(credit.amountPaid)}', style: AppType.caption),
+          Text('${tr('Paid')} ${Money.format(credit.amountPaid)}', style: AppType.caption),
           if (items.isNotEmpty) ...[
             const SizedBox(height: 10),
             ...items.map((it) => _ItemRow(item: it)),
@@ -296,7 +298,7 @@ class _CreditCard extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: TonalButton(
-              label: 'Manage credit',
+              label: tr('Manage credit'),
               onPressed: onManage,
             ),
           ),

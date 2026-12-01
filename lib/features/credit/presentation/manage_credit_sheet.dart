@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_snack_bar.dart';
@@ -100,11 +101,11 @@ class _ManageCreditSheetState extends ConsumerState<_ManageCreditSheet> {
       }
       if (!mounted) return;
       Navigator.pop(context);
-      AppSnackBar.success(context, _action == _CreditAction.payment ? 'Payment recorded' : 'Credit added');
+      AppSnackBar.success(context, _action == _CreditAction.payment ? tr('Payment recorded') : tr('Credit added'));
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      AppSnackBar.error(context, 'Could not save');
+      AppSnackBar.error(context, tr('Could not save'));
     }
   }
 
@@ -125,14 +126,14 @@ class _ManageCreditSheetState extends ConsumerState<_ManageCreditSheet> {
     final c = widget.credit;
     final net = _netBalance;
     final balanceLine = net > 0
-        ? '${c.customerName} owes you ${Money.format(net)}'
+        ? '${c.customerName} ${tr('owes you')} ${Money.format(net)}'
         : net < 0
-            ? 'You owe ${c.customerName} ${Money.format(-net)}'
-            : 'Settled up';
+            ? '${tr('You owe')} ${c.customerName} ${Money.format(-net)}'
+            : tr('Settled up');
     final saveLabel = switch (_action) {
-      _CreditAction.payment => 'Record Payment',
-      _CreditAction.addGiven => 'Add — they owe you',
-      _CreditAction.addTaken => 'Add — you owe them',
+      _CreditAction.payment => tr('Record Payment'),
+      _CreditAction.addGiven => tr('Add — they owe you'),
+      _CreditAction.addTaken => tr('Add — you owe them'),
     };
 
     return SheetScaffold(
@@ -144,18 +145,18 @@ class _ManageCreditSheetState extends ConsumerState<_ManageCreditSheet> {
         children: [
           Row(
             children: [
-              _actionCell(_CreditAction.payment, 'Payment', Icons.payments_outlined, enabled: c.balance > 0),
+              _actionCell(_CreditAction.payment, tr('Payment'), Icons.payments_outlined, enabled: c.balance > 0),
               const SizedBox(width: 8),
-              _actionCell(_CreditAction.addGiven, 'Lent', Icons.call_made),
+              _actionCell(_CreditAction.addGiven, tr('Lent'), Icons.call_made),
               const SizedBox(width: 8),
-              _actionCell(_CreditAction.addTaken, 'Borrowed', Icons.call_received),
+              _actionCell(_CreditAction.addTaken, tr('Borrowed'), Icons.call_received),
             ],
           ),
           const SizedBox(height: 16),
           SheetField(controller: _amount, hint: '0.00', number: true, suffix: ' ${Money.symbol}', onChanged: (_) => setState(() {})),
           const SizedBox(height: 12),
-          const SheetLabel('Note (optional)'),
-          SheetField(controller: _note, hint: 'e.g. what it was for…'),
+          SheetLabel(tr('Note (optional)')),
+          SheetField(controller: _note, hint: tr('e.g. what it was for…')),
           const SizedBox(height: 16),
           SheetSaveButton(label: saveLabel, enabled: _valid, loading: _saving, onTap: _save),
           const SizedBox(height: 20),
@@ -199,11 +200,11 @@ class _ManageCreditSheetState extends ConsumerState<_ManageCreditSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SheetLabel('History'),
+        SheetLabel(tr('History')),
         if (events.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text('No activity yet', style: AppType.caption),
+            child: Text(tr('No activity yet'), style: AppType.caption),
           )
         else
           for (final e in events)
@@ -232,9 +233,9 @@ class _ManageCreditSheetState extends ConsumerState<_ManageCreditSheet> {
                       children: [
                         Text(
                           switch (e.kind) {
-                            'lent' => 'Lent',
-                            'borrowed' => 'Borrowed',
-                            _ => 'Payment',
+                            'lent' => tr('Lent'),
+                            'borrowed' => tr('Borrowed'),
+                            _ => tr('Payment'),
                           },
                           style: AppType.body,
                         ),

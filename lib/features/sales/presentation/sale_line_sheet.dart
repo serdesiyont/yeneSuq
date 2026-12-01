@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
 import '../../settings/application/settings_providers.dart';
@@ -89,7 +90,7 @@ class _SaleLineSheetState extends ConsumerState<_SaleLineSheet> {
           const SizedBox(height: 20),
 
           // Quantity
-          Text('Quantity', style: AppType.caption),
+          Text(tr('Quantity'), style: AppType.caption),
           const SizedBox(height: 8),
           TextField(
             controller: _qtyController,
@@ -102,7 +103,7 @@ class _SaleLineSheetState extends ConsumerState<_SaleLineSheet> {
           const SizedBox(height: 16),
 
           // Unit selector (from the shop's configured units)
-          Text('Unit', style: AppType.caption),
+          Text(tr('Unit'), style: AppType.caption),
           const SizedBox(height: 8),
           _UnitSelector(
             value: _unit,
@@ -114,12 +115,12 @@ class _SaleLineSheetState extends ConsumerState<_SaleLineSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Selling price', style: AppType.caption),
+              Text(tr('Selling price'), style: AppType.caption),
               _Toggle<bool>(
                 value: _forAll,
-                options: const {
-                  false: 'Per item',
-                  true: 'For all',
+                options: {
+                  false: tr('Per item'),
+                  true: tr('For all'),
                 },
                 onChanged: (v) => setState(() => _forAll = v),
               ),
@@ -143,8 +144,8 @@ class _SaleLineSheetState extends ConsumerState<_SaleLineSheet> {
           const SizedBox(height: 8),
           Text(
             _forAll
-                ? 'Flat price for the whole line'
-                : 'Line total: ${Money.format(_lineTotal)}',
+                ? tr('Flat price for the whole line')
+                : '${tr('Line total')}: ${Money.format(_lineTotal)}',
             style: AppType.caption,
           ),
           const SizedBox(height: 24),
@@ -163,7 +164,7 @@ class _SaleLineSheetState extends ConsumerState<_SaleLineSheet> {
                 if (_qty <= 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Quantity must be greater than 0'),
+                      content: Text(tr('Quantity must be greater than 0')),
                       backgroundColor: AppColors.danger,
                     ),
                   );
@@ -180,7 +181,7 @@ class _SaleLineSheetState extends ConsumerState<_SaleLineSheet> {
                 );
               },
               child: Text(
-                'Done · ${Money.format(_lineTotal)}',
+                '${tr('Done')} · ${Money.format(_lineTotal)}',
                 style: AppType.label.copyWith(color: Colors.white),
               ),
             ),

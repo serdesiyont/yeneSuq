@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -34,11 +35,10 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   @override
   Widget build(BuildContext context) {
     final salesAsync = ref.watch(salesListProvider);
-    final todayStart = Dates.startOfDayIso(DateTime.now());
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Sales', style: AppType.h1),
+        title: Text(tr('Sales'), style: AppType.h1),
         actions: [
           PeriodFilterButton(
             value: _period,
@@ -49,9 +49,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
       body: salesAsync.when(
         data: (allSales) {
           final sales = allSales.where((s) => _period.matches(s.saleDate)).toList();
-          final today = sales.where((s) => s.saleDate.compareTo(todayStart) >= 0);
-          final todayTotal = today.fold<double>(0, (a, s) => a + s.totalAmount);
-          final todayCount = today.length;
+          final periodTotal = sales.fold<double>(0, (a, s) => a + s.totalAmount);
+          final periodCount = sales.length;
           final sorted = [...sales]..sort((a, b) => b.saleDate.compareTo(a.saleDate));
 
           return RefreshIndicator(
@@ -63,8 +62,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                   children: [
                     Expanded(
                       child: _StatCard(
-                        label: "Today's Revenue",
-                        value: Money.format(todayTotal),
+                        label: '${_period.label} · ${tr('Revenue')}',
+                        value: Money.format(periodTotal),
                         icon: Icons.shopping_bag_outlined,
                         bg: AppColors.cFEF9C3,
                         border: AppColors.cFDE68A,
@@ -76,8 +75,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _StatCard(
-                        label: "Today's Orders",
-                        value: '$todayCount',
+                        label: '${_period.label} · ${tr('Orders')}',
+                        value: '$periodCount',
                         icon: Icons.receipt_long_outlined,
                         bg: AppColors.surface,
                         border: AppColors.border,
@@ -89,16 +88,16 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text('ALL TRANSACTIONS',
+                Text(tr('ALL TRANSACTIONS'),
                     style: AppType.micro.copyWith(color: AppColors.textMuted)),
                 const SizedBox(height: 8),
                 if (sorted.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 60),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 60),
                     child: EmptyState(
                       icon: Icons.shopping_cart_outlined,
-                      title: 'No sales yet',
-                      hint: 'Recorded sales will appear here',
+                      title: tr('No sales yet'),
+                      hint: tr('Recorded sales will appear here'),
                     ),
                   )
                 else
@@ -184,15 +183,15 @@ class _SaleRow extends ConsumerWidget {
     // Show what was sold (first product, "…" when there's more) instead of the
     // customer. Falls back to the customer/Walk-in while items are still loading.
     final title = items.isEmpty
-        ? (sale.customerName ?? 'Walk-in')
+        ? (sale.customerName ?? tr('Walk-in'))
         : items.length == 1
             ? items.first.productName
             : '${items.first.productName} …';
     final (chipBg, chipFg, chipText) = sale.isPaid
-        ? (AppColors.cDCFCE7, AppColors.c15803D, 'Paid')
+        ? (AppColors.cDCFCE7, AppColors.c15803D, tr('Paid'))
         : sale.isPartial
-            ? (AppColors.cFEF9C3, AppColors.c92400E, 'Partial')
-            : (AppColors.cFEE2E2, AppColors.cB91C1C, 'Credit');
+            ? (AppColors.cFEF9C3, AppColors.c92400E, tr('Partial'))
+            : (AppColors.cFEE2E2, AppColors.cB91C1C, tr('Credit'));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

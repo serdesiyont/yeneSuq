@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/animations/fade_slide_in.dart';
@@ -23,12 +24,12 @@ class ReportsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Reports', style: AppType.h1),
+        title: Text(tr('Reports'), style: AppType.h1),
         actions: [
           IconButton(
             icon: const Icon(Icons.receipt_long_outlined),
             color: AppColors.textBody,
-            tooltip: 'Expenses',
+            tooltip: tr('Expenses'),
             onPressed: () => Navigator.push(
               context,
               FadeThroughPageRoute(builder: (_) => const ExpenseScreen()),
@@ -49,11 +50,11 @@ class ReportsScreen extends ConsumerWidget {
                     Dates.endOfDayIso(now),
                   );
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'today', child: Text('Today')),
-              PopupMenuItem(value: 'week', child: Text('This Week')),
-              PopupMenuItem(value: 'month', child: Text('This Month')),
-              PopupMenuItem(value: 'year', child: Text('This Year')),
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'today', child: Text(tr('Today'))),
+              PopupMenuItem(value: 'week', child: Text(tr('This Week'))),
+              PopupMenuItem(value: 'month', child: Text(tr('This Month'))),
+              PopupMenuItem(value: 'year', child: Text(tr('This Year'))),
             ],
           ),
         ],
@@ -65,27 +66,27 @@ class ReportsScreen extends ConsumerWidget {
           FadeSlideIn(
             child: overviewAsync.when(
               data: (o) => _Section(
-                title: 'Overview',
+                title: tr('Overview'),
                 child: Column(
                   children: [
                     Row(
                       children: [
-                        Expanded(child: _Kpi('Revenue', Money.format(o.revenue), AppColors.primary)),
+                        Expanded(child: _Kpi(tr('Revenue'), Money.format(o.revenue), AppColors.primary)),
                         const SizedBox(width: 12),
-                        Expanded(child: _Kpi('Gross profit', Money.format(o.grossProfit),
+                        Expanded(child: _Kpi(tr('Gross profit'), Money.format(o.grossProfit),
                             o.grossProfit >= 0 ? AppColors.success : AppColors.danger)),
                       ],
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Expanded(child: _Kpi('Expenses', Money.format(o.expenses), AppColors.danger)),
+                        Expanded(child: _Kpi(tr('Expenses'), Money.format(o.expenses), AppColors.danger)),
                         const SizedBox(width: 12),
                         Expanded(child: _Kpi(
-                          'Net profit',
+                          tr('Net profit'),
                           Money.format(o.netProfit),
                           o.netProfit >= 0 ? AppColors.success : AppColors.danger,
-                          sub: '${o.margin.toStringAsFixed(o.margin.abs() >= 10 ? 0 : 1)}% margin',
+                          sub: '${o.margin.toStringAsFixed(o.margin.abs() >= 10 ? 0 : 1)}% ${tr('margin')}',
                         )),
                       ],
                     ),
@@ -102,14 +103,14 @@ class ReportsScreen extends ConsumerWidget {
             delay: const Duration(milliseconds: 40),
             child: overviewAsync.when(
               data: (o) => _Section(
-                title: 'Sales activity',
+                title: tr('Sales activity'),
                 child: _Panel(
                   child: Row(
                     children: [
-                      _MiniStat('Sales', '${o.saleCount}'),
-                      _MiniStat('Items sold', Money.qty(o.itemsSold)),
-                      _MiniStat('Avg sale', Money.format(o.avgSale)),
-                      _MiniStat('Owed', Money.format(o.receivables),
+                      _MiniStat(tr('Sales'), '${o.saleCount}'),
+                      _MiniStat(tr('Items sold'), Money.qty(o.itemsSold)),
+                      _MiniStat(tr('Avg sale'), Money.format(o.avgSale)),
+                      _MiniStat(tr('Owed'), Money.format(o.receivables),
                           color: o.receivables > 0 ? AppColors.danger : null),
                     ],
                   ),
@@ -125,7 +126,7 @@ class ReportsScreen extends ConsumerWidget {
             delay: const Duration(milliseconds: 80),
             child: inventoryAsync.when(
               data: (inv) => _Section(
-                title: 'Inventory',
+                title: tr('Inventory'),
                 child: _Panel(
                   child: Row(
                     children: [
@@ -133,12 +134,12 @@ class ReportsScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Stock value (at cost)', style: AppType.caption),
+                            Text(tr('Stock value (at cost)'), style: AppType.caption),
                             const SizedBox(height: 4),
                             Text(Money.format(inv.stockValue),
                                 style: AppType.balance.copyWith(fontSize: 26, fontFeatures: AppType.tabular)),
                             const SizedBox(height: 4),
-                            Text('${inv.productCount} product${inv.productCount == 1 ? '' : 's'}',
+                            Text('${inv.productCount} ${inv.productCount == 1 ? tr('product') : tr('products')}',
                                 style: AppType.caption),
                           ],
                         ),
@@ -154,7 +155,7 @@ class ReportsScreen extends ConsumerWidget {
                             children: [
                               Text('${inv.lowStock}',
                                   style: AppType.h2.copyWith(color: AppColors.warning, fontWeight: FontWeight.w800)),
-                              Text('low stock', style: AppType.micro.copyWith(color: AppColors.warning)),
+                              Text(tr('low stock'), style: AppType.micro.copyWith(color: AppColors.warning)),
                             ],
                           ),
                         ),
@@ -174,7 +175,7 @@ class ReportsScreen extends ConsumerWidget {
               data: (rows) {
                 if (rows.isEmpty) return const SizedBox.shrink();
                 return _Section(
-                  title: 'Best sellers',
+                  title: tr('Best sellers'),
                   child: _Panel(
                     child: Column(
                       children: [
@@ -195,7 +196,7 @@ class ReportsScreen extends ConsumerWidget {
                                   children: [
                                     Text(rows[i].productName, style: AppType.bodyStrong,
                                         maxLines: 1, overflow: TextOverflow.ellipsis),
-                                    Text('${Money.qty(rows[i].unitsSold)} sold', style: AppType.caption),
+                                    Text('${Money.qty(rows[i].unitsSold)} ${tr('sold')}', style: AppType.caption),
                                   ],
                                 ),
                               ),
@@ -223,7 +224,7 @@ class ReportsScreen extends ConsumerWidget {
                 final slow = rows.take(5).toList();
                 if (slow.isEmpty) return const SizedBox.shrink();
                 return _Section(
-                  title: 'Slow / not selling',
+                  title: tr('Slow / not selling'),
                   child: _Panel(
                     child: Column(
                       children: [
@@ -237,7 +238,7 @@ class ReportsScreen extends ConsumerWidget {
                                 const SizedBox(width: 10),
                                 Expanded(child: Text(p.productName, style: AppType.body,
                                     maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                Text('${Money.qty(p.unitsSold)} sold', style: AppType.caption),
+                                Text('${Money.qty(p.unitsSold)} ${tr('sold')}', style: AppType.caption),
                               ],
                             ),
                           ),
@@ -259,7 +260,7 @@ class ReportsScreen extends ConsumerWidget {
                 if (cats.isEmpty) return const SizedBox.shrink();
                 final total = cats.fold<double>(0, (a, c) => a + c.total);
                 return _Section(
-                  title: 'Expenses by category',
+                  title: tr('Expenses by category'),
                   child: _Panel(
                     child: Column(
                       children: [
@@ -292,7 +293,7 @@ class ReportsScreen extends ConsumerWidget {
                                     decoration: BoxDecoration(
                                         color: _sliceColors[i % _sliceColors.length], shape: BoxShape.circle)),
                                 const SizedBox(width: 8),
-                                Expanded(child: Text(cats[i].category, style: AppType.body)),
+                                Expanded(child: Text(tr(cats[i].category), style: AppType.body)),
                                 Text(Money.format(cats[i].total),
                                     style: AppType.bodyStrong.copyWith(fontFeatures: AppType.tabular)),
                               ],
@@ -440,5 +441,5 @@ class _ErrorLine extends StatelessWidget {
   const _ErrorLine(this.error);
   @override
   Widget build(BuildContext context) =>
-      Text('Error: $error', style: AppType.caption.copyWith(color: AppColors.danger));
+      Text('${tr('Error')}: $error', style: AppType.caption.copyWith(color: AppColors.danger));
 }

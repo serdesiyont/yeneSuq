@@ -99,6 +99,7 @@ class SheetField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
   final bool number;
+  final bool dense;
   final String? prefix;
   final String? suffix;
   final Color? activeBorder;
@@ -108,6 +109,7 @@ class SheetField extends StatelessWidget {
     required this.controller,
     required this.hint,
     this.number = false,
+    this.dense = false,
     this.prefix,
     this.suffix,
     this.activeBorder,
@@ -128,7 +130,7 @@ class SheetField extends StatelessWidget {
         isDense: true,
         filled: true,
         fillColor: AppColors.surface2,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: dense ? 8 : 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: BorderSide.none,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -52,7 +53,7 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Expenses', style: AppType.h1),
+        title: Text(tr('Expenses'), style: AppType.h1),
         actions: [
           PeriodFilterButton(
             value: _period,
@@ -95,7 +96,7 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Total Expenses', style: AppType.caption),
+                            Text(tr('Total Expenses'), style: AppType.caption),
                             const SizedBox(height: 4),
                             totalAsync.when(
                               data: (total) => Text(
@@ -136,7 +137,7 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (_, i) {
                       final c = cats[i];
-                      final label = c == 'All' ? 'All' : '${_iconFor(c)} $c';
+                      final label = c == 'All' ? tr('All') : '${_iconFor(c)} ${tr(c)}';
                       return _CatChip(
                         label: label,
                         active: _catFilter == c,
@@ -149,9 +150,9 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
                 child: filtered.isEmpty
                     ? EmptyState(
                         icon: Icons.receipt_long_outlined,
-                        title: 'No expenses',
-                        hint: 'Track your business expenses here',
-                        actionLabel: 'Add Expense',
+                        title: tr('No expenses'),
+                        hint: tr('Track your business expenses here'),
+                        actionLabel: tr('Add Expense'),
                         onAction: () => showAddExpenseSheet(context),
                       )
                     : ListView.builder(
@@ -185,17 +186,17 @@ class _ExpenseScreenState extends ConsumerState<ExpenseScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Expense'),
-        content: const Text('Are you sure you want to delete this expense?'),
+        title: Text(tr('Delete Expense')),
+        content: Text(tr('Are you sure you want to delete this expense?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr('Delete')),
           ),
         ],
       ),
@@ -303,7 +304,7 @@ class _ExpenseCard extends StatelessWidget {
                             color: _colorFor(c).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text(c,
+                          child: Text(tr(c),
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _colorFor(c))),
                         ),
                       Text(Dates.pretty(expense.expenseDate), style: AppType.caption),

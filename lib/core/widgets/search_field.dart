@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../i18n/strings.dart';
 import '../theme/app_colors.dart';
 
 class SearchField extends StatefulWidget {
@@ -38,7 +39,7 @@ class _SearchFieldState extends State<SearchField> {
       controller: _controller,
       onChanged: widget.onChanged,
       decoration: InputDecoration(
-        hintText: widget.hintText,
+        hintText: tr(widget.hintText),
         prefixIcon: Icon(Icons.search, color: AppColors.textMuted),
         filled: true,
         fillColor: AppColors.surface2,

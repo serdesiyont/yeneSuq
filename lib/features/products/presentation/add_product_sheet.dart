@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/units.dart';
 import '../../../core/widgets/app_snack_bar.dart';
@@ -72,7 +73,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
         ));
     if (!mounted) return;
     Navigator.pop(context);
-    AppSnackBar.success(context, 'Product added');
+    AppSnackBar.success(context, tr('Product added'));
   }
 
   @override
@@ -81,12 +82,12 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
     final units = ref.watch(unitsProvider).value ?? Units.defaults;
 
     return SheetScaffold(
-      title: 'Add Product',
+      title: tr('Add Product'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SheetLabel('Product Name'),
-          SheetField(controller: _name, hint: 'e.g. Oat Milk', onChanged: (_) => setState(() {})),
+          SheetLabel(tr('Product Name')),
+          SheetField(controller: _name, hint: tr('e.g. Oat Milk'), onChanged: (_) => setState(() {})),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -94,7 +95,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SheetLabel('Cost Price'),
+                    SheetLabel(tr('Cost Price')),
                     SheetField(controller: _cost, hint: '0.00', number: true),
                   ],
                 ),
@@ -104,7 +105,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SheetLabel('Selling Price'),
+                    SheetLabel(tr('Selling Price')),
                     SheetField(controller: _selling, hint: '0.00', number: true, onChanged: (_) => setState(() {})),
                   ],
                 ),
@@ -118,7 +119,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SheetLabel('Stock'),
+                    SheetLabel(tr('Stock')),
                     SheetField(controller: _stock, hint: '0', number: true, onChanged: (_) => setState(() {})),
                   ],
                 ),
@@ -128,7 +129,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SheetLabel('Unit'),
+                    SheetLabel(tr('Unit')),
                     _Dropdown<String>(
                       value: units.contains(_unit) ? _unit : Units.base,
                       items: [
@@ -143,18 +144,18 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
             ],
           ),
           const SizedBox(height: 14),
-          const SheetLabel('Category'),
+          SheetLabel(tr('Category')),
           _Dropdown<String>(
             value: _category,
             items: [
-              const DropdownMenuItem(value: _noneCategory, child: Text(_noneCategory)),
+              DropdownMenuItem(value: _noneCategory, child: Text(tr(_noneCategory))),
               for (final c in categories)
                 DropdownMenuItem(value: c, child: Text(c, style: AppType.body)),
             ],
             onChanged: (v) => setState(() => _category = v ?? _category),
           ),
           const SizedBox(height: 20),
-          SheetSaveButton(label: 'Save', enabled: _valid, loading: _saving, onTap: _save),
+          SheetSaveButton(label: tr('Save'), enabled: _valid, loading: _saving, onTap: _save),
         ],
       ),
     );

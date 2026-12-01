@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/i18n/strings.dart';
 import 'core/db/db_providers.dart';
 import 'core/navigation/home_shell.dart';
 import 'features/onboarding/application/onboarding_providers.dart';
@@ -15,9 +17,12 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final db = ref.watch(databaseProvider);
     final mode = ref.watch(themeModeProvider);
+    final amharic = ref.watch(localeAmharicProvider);
     // Keep the static palette in sync with the active mode before building.
     AppColors.brightness =
         mode == ThemeMode.dark ? Brightness.dark : Brightness.light;
+    // Mirror the locale flag so tr() resolves for the whole tree this build.
+    L10n.amharic = amharic;
 
     return MaterialApp(
       title: 'Judiah',
@@ -25,6 +30,13 @@ class App extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: mode,
+      locale: amharic ? const Locale('am') : const Locale('en'),
+      supportedLocales: const [Locale('en'), Locale('am')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: db.when(
         data: (_) {
           final onboarded = ref.watch(onboardedProvider);

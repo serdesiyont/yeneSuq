@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../i18n/strings.dart';
 
 enum PaymentType { paid, partial, credit }
 
@@ -24,17 +25,17 @@ class SegmentedPayment extends StatelessWidget {
       child: Row(
         children: [
           _Segment(
-            label: 'Paid',
+            label: tr('Paid'),
             isSelected: value == PaymentType.paid,
             onTap: () => onChanged(PaymentType.paid),
           ),
           _Segment(
-            label: 'Partial',
+            label: tr('Partial'),
             isSelected: value == PaymentType.partial,
             onTap: () => onChanged(PaymentType.partial),
           ),
           _Segment(
-            label: 'Credit',
+            label: tr('Credit'),
             isSelected: value == PaymentType.credit,
             onTap: () => onChanged(PaymentType.credit),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/units.dart';
 import '../../onboarding/application/onboarding_providers.dart';
 import '../application/settings_providers.dart';
@@ -16,7 +17,7 @@ class SettingsScreen extends ConsumerWidget {
     final isDark = ref.watch(themeModeProvider) == ThemeMode.dark;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Settings', style: AppType.h1)),
+      appBar: AppBar(title: Text(tr('Settings'), style: AppType.h1)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -36,42 +37,41 @@ class SettingsScreen extends ConsumerWidget {
                 isDark ? Icons.dark_mode : Icons.light_mode,
                 color: AppColors.primary,
               ),
-              title: Text('Dark mode', style: AppType.bodyStrong),
-              subtitle: Text(isDark ? 'On' : 'Off', style: AppType.caption),
+              title: Text(tr('Dark mode'), style: AppType.bodyStrong),
+              subtitle: Text(isDark ? tr('On') : tr('Off'), style: AppType.caption),
             ),
           ),
           const SizedBox(height: 16),
           _SettingsCard(
-            title: 'Measurement Units',
-            subtitle: 'Units you can use when adding, selling or crediting a '
-                'product — e.g. kg, cm, cm2, litre.',
+            title: tr('Measurement Units'),
+            subtitle: tr('Units you can use when adding, selling or crediting a product — e.g. kg, cm, cm2, litre.'),
             valuesAsync: unitsAsync,
             label: Units.label,
             removable: (u) => u != Units.base,
             onAdd: (v) => ref.read(unitsProvider.notifier).add(v),
             onRemove: (v) => ref.read(unitsProvider.notifier).remove(v),
-            addTitle: 'Add unit',
-            addHint: 'e.g. cm, cm2, litre',
+            addTitle: tr('Add unit'),
+            addHint: tr('e.g. cm, cm2, litre'),
             lowercase: true,
           ),
           const SizedBox(height: 16),
           _SettingsCard(
-            title: 'Product Categories',
-            subtitle: 'Categories you can tag a product with when adding it '
-                '— e.g. Beverages, Food, Supplies.',
+            title: tr('Product Categories'),
+            subtitle: tr('Categories you can tag a product with when adding it — e.g. Beverages, Food, Supplies.'),
             valuesAsync: categoriesAsync,
             label: (c) => c,
             removable: (_) => true,
             onAdd: (v) => ref.read(categoriesProvider.notifier).add(v),
             onRemove: (v) => ref.read(categoriesProvider.notifier).remove(v),
-            addTitle: 'Add category',
-            addHint: 'e.g. Bakery, Cleaning',
+            addTitle: tr('Add category'),
+            addHint: tr('e.g. Bakery, Cleaning'),
             lowercase: false,
           ),
         ],
       ),
     );
   }
+
 }
 
 class _SettingsCard extends StatelessWidget {
@@ -132,7 +132,7 @@ class _SettingsCard extends StatelessWidget {
               }).toList(),
             ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Text('Error: $e', style: AppType.caption),
+            error: (e, _) => Text('${tr('Error')}: $e', style: AppType.caption),
           ),
           const SizedBox(height: 16),
           Align(
@@ -160,17 +160,17 @@ class _SettingsCard extends StatelessWidget {
           textCapitalization: lowercase
               ? TextCapitalization.none
               : TextCapitalization.words,
-          decoration: InputDecoration(labelText: 'Name', hintText: addHint),
+          decoration: InputDecoration(labelText: tr('Name'), hintText: addHint),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Add'),
+            child: Text(tr('Add')),
           ),
         ],
       ),

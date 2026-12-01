@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../i18n/strings.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/products/presentation/product_list_screen.dart';
 import '../../features/products/presentation/add_product_sheet.dart';
@@ -50,11 +51,11 @@ class _HomeShellState extends State<HomeShell> {
           ),
           child: Row(
             children: [
-              _NavItem(icon: Icons.space_dashboard_outlined, activeIcon: Icons.space_dashboard, label: 'Home', index: 0, currentIndex: _currentIndex, onTap: () => _go(0)),
-              _NavItem(icon: Icons.inventory_2_outlined, activeIcon: Icons.inventory_2, label: 'Products', index: 1, currentIndex: _currentIndex, onTap: () => _go(1)),
-              _NavItem(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: 'Sales', index: 2, currentIndex: _currentIndex, onTap: () => _go(2)),
-              _NavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'Expenses', index: 3, currentIndex: _currentIndex, onTap: () => _go(3)),
-              _NavItem(icon: Icons.credit_card_outlined, activeIcon: Icons.credit_card, label: 'Credits', index: 4, currentIndex: _currentIndex, onTap: () => _go(4)),
+              _NavItem(icon: Icons.space_dashboard_outlined, activeIcon: Icons.space_dashboard, label: tr('Home'), index: 0, currentIndex: _currentIndex, onTap: () => _go(0)),
+              _NavItem(icon: Icons.inventory_2_outlined, activeIcon: Icons.inventory_2, label: tr('Products'), index: 1, currentIndex: _currentIndex, onTap: () => _go(1)),
+              _NavItem(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: tr('Sales'), index: 2, currentIndex: _currentIndex, onTap: () => _go(2)),
+              _NavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: tr('Expenses'), index: 3, currentIndex: _currentIndex, onTap: () => _go(3)),
+              _NavItem(icon: Icons.credit_card_outlined, activeIcon: Icons.credit_card, label: tr('Credits'), index: 4, currentIndex: _currentIndex, onTap: () => _go(4)),
             ],
           ),
         ),

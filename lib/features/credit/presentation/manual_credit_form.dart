@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -54,7 +55,7 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Add Credit', style: AppType.h1),
+        title: Text(tr('Add Credit'), style: AppType.h1),
       ),
       body: Form(
         key: _formKey,
@@ -62,13 +63,13 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
           padding: const EdgeInsets.all(16),
           children: [
             // Direction
-            Text('Direction', style: AppType.caption),
+            Text(tr('Direction'), style: AppType.caption),
             const SizedBox(height: 8),
             Row(
               children: [
                 _DirCard(
-                  label: 'Given',
-                  hint: 'They owe you',
+                  label: tr('Given'),
+                  hint: tr('They owe you'),
                   icon: Icons.call_made,
                   color: AppColors.danger,
                   selected: _direction == 'given',
@@ -76,8 +77,8 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
                 ),
                 const SizedBox(width: 12),
                 _DirCard(
-                  label: 'Taken',
-                  hint: 'You owe them',
+                  label: tr('Taken'),
+                  hint: tr('You owe them'),
                   icon: Icons.call_received,
                   color: AppColors.warning,
                   selected: _direction == 'taken',
@@ -88,22 +89,22 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
             const SizedBox(height: 20),
 
             Text(
-              _direction == 'given' ? 'Customer Name' : 'Person / Supplier',
+              _direction == 'given' ? tr('Customer Name') : tr('Person / Supplier'),
               style: AppType.caption,
             ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _customerNameController,
-              decoration: const InputDecoration(hintText: 'Enter name'),
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              decoration: InputDecoration(hintText: tr('Enter name')),
+              validator: (v) => v == null || v.isEmpty ? tr('Required') : null,
             ),
             const SizedBox(height: 16),
-            Text('Phone (optional)', style: AppType.caption),
+            Text(tr('Phone (optional)'), style: AppType.caption),
             const SizedBox(height: 8),
             TextFormField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(hintText: 'Enter phone number'),
+              decoration: InputDecoration(hintText: tr('Enter phone number')),
             ),
             const SizedBox(height: 20),
 
@@ -111,18 +112,18 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Products (optional)', style: AppType.caption),
+                Text(tr('Products (optional)'), style: AppType.caption),
                 TextButton.icon(
                   onPressed: _addProduct,
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
+                  label: Text(tr('Add')),
                 ),
               ],
             ),
             ..._lines.asMap().entries.map((e) => _buildLineTile(e.key, e.value)),
             const SizedBox(height: 8),
 
-            Text('Amount', style: AppType.caption),
+            Text(tr('Amount'), style: AppType.caption),
             const SizedBox(height: 8),
             TextFormField(
               controller: _amountController,
@@ -130,19 +131,19 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(hintText: '0.00'),
               onChanged: (_) => _amountTouched = true,
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              validator: (v) => v == null || v.isEmpty ? tr('Required') : null,
             ),
             const SizedBox(height: 16),
-            Text('Note (optional)', style: AppType.caption),
+            Text(tr('Note (optional)'), style: AppType.caption),
             const SizedBox(height: 8),
             TextFormField(
               controller: _noteController,
               maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Add a note'),
+              decoration: InputDecoration(hintText: tr('Add a note')),
             ),
             const SizedBox(height: 32),
             PrimaryButton(
-              label: 'Add Credit',
+              label: tr('Add Credit'),
               loading: _saving,
               onPressed: _save,
             ),
@@ -231,7 +232,7 @@ class _ManualCreditFormState extends ConsumerState<ManualCreditForm> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text('${tr('Error')}: $e')),
         );
       }
     } finally {
@@ -318,7 +319,7 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
         child: Column(
           children: [
             SearchField(
-              hintText: 'Search products...',
+              hintText: tr('Search products...'),
               initialValue: _query,
               onChanged: (v) => setState(() => _query = v),
             ),
@@ -336,8 +337,8 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                   if (filtered.isEmpty) {
                     return EmptyState(
                       icon: Icons.inventory_2_outlined,
-                      title: 'No products found',
-                      hint: 'Try a different search term',
+                      title: tr('No products found'),
+                      hint: tr('Try a different search term'),
                     );
                   }
                   return ListView.builder(
@@ -357,7 +358,7 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                 },
                 loading: () =>
                     const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Error: $e')),
+                error: (e, _) => Center(child: Text('${tr('Error')}: $e')),
               ),
             ),
           ],

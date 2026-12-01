@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
 import '../../../core/widgets/app_snack_bar.dart';
@@ -127,12 +128,12 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
           );
       if (!mounted) return;
       Navigator.pop(context);
-      AppSnackBar.success(context, 'Sale recorded');
+      AppSnackBar.success(context, tr('Sale recorded'));
     } catch (e) {
       ref.read(cartProvider.notifier).clear();
       if (!mounted) return;
       setState(() => _saving = false);
-      AppSnackBar.error(context, 'Could not record sale (check stock)');
+      AppSnackBar.error(context, tr('Could not record sale (check stock)'));
     }
   }
 
@@ -141,43 +142,43 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
     final products = ref.watch(productListProvider).value ?? const <Product>[];
     final saveLabel = _isCredit
         ? (_cashReceived <= 0
-            ? 'Record as Credit'
+            ? tr('Record as Credit')
             : (_cashReceived >= _total
-                ? 'Complete Sale'
-                : 'Take ${Money.format(_cashReceived)} · ${Money.format(_creditBalance)} credit'))
-        : 'Save ${_items.length} Sale${_items.length == 1 ? '' : 's'}';
+                ? tr('Complete Sale')
+                : '${tr('Take')} ${Money.format(_cashReceived)} · ${Money.format(_creditBalance)} ${tr('credit')}'))
+        : '${tr('Save')} ${_items.length} ${_items.length == 1 ? tr('Sale') : tr('Sales')}';
 
     return SheetScaffold(
-      title: 'Record Sale',
-      subtitle: '${_items.length} item${_items.length == 1 ? '' : 's'} · ${_total > 0 ? Money.format(_total) : '—'}',
+      title: tr('Record Sale'),
+      subtitle: '${_items.length} ${_items.length == 1 ? tr('item') : tr('items')} · ${_total > 0 ? Money.format(_total) : '—'}',
       child: products.isEmpty
           ? Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Add a product first before recording a sale.',
+              child: Text(tr('Add a product first before recording a sale.'),
                   textAlign: TextAlign.center, style: AppType.caption),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (int i = 0; i < _items.length; i++) _card(i, products),
-                const SizedBox(height: 12),
+                const SizedBox(height: 4),
                 _addAnotherButton(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 _paymentToggle(),
                 // Customer name & note are only relevant on credit/partial sales.
                 if (_isCredit) ...[
-                  const SizedBox(height: 14),
-                  const SheetLabel('Customer (optional)'),
-                  SheetField(controller: _customer, hint: 'Customer name or Walk-in', onChanged: (_) => setState(() {})),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
+                  SheetLabel(tr('Customer (optional)')),
+                  SheetField(controller: _customer, hint: tr('Customer name or Walk-in'), dense: true, onChanged: (_) => setState(() {})),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SheetLabel('Cash received now'),
-                            SheetField(controller: _cashNow, hint: '0', number: true, suffix: ' ${Money.symbol}', onChanged: (_) => setState(() {})),
+                            SheetLabel(tr('Cash received now')),
+                            SheetField(controller: _cashNow, hint: '0', number: true, dense: true, suffix: ' ${Money.symbol}', onChanged: (_) => setState(() {})),
                           ],
                         ),
                       ),
@@ -186,27 +187,27 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SheetLabel('Phone (optional)'),
-                            SheetField(controller: _phone, hint: 'Phone'),
+                            SheetLabel(tr('Phone (optional)')),
+                            SheetField(controller: _phone, hint: tr('Phone'), dense: true),
                           ],
                         ),
                       ),
                     ],
                   ),
                   if (_total > 0) ...[
-                    const SizedBox(height: 8),
-                    Text('Balance on credit: ${Money.format(_creditBalance)}',
+                    const SizedBox(height: 6),
+                    Text('${tr('Balance on credit')}: ${Money.format(_creditBalance)}',
                         style: AppType.caption.copyWith(color: AppColors.danger)),
                   ],
-                  const SizedBox(height: 14),
-                  const SheetLabel('Note (optional)'),
-                  SheetField(controller: _note, hint: 'Add a note'),
+                  const SizedBox(height: 10),
+                  SheetLabel(tr('Note (optional)')),
+                  SheetField(controller: _note, hint: tr('Add a note'), dense: true),
                 ],
                 if (_total > 0) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   _grandTotal(),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 SheetSaveButton(label: saveLabel, enabled: _valid, loading: _saving, onTap: _save),
               ],
             ),
@@ -216,11 +217,11 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
   Widget _card(int i, List<Product> products) {
     final it = _items[i];
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(AppRadii.card),
+        borderRadius: BorderRadius.circular(AppRadii.control),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -241,7 +242,7 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
                       value: it.product?.id,
                       isExpanded: true,
                       isDense: true,
-                      hint: Text('Select product', style: AppType.body),
+                      hint: Text(tr('Select product'), style: AppType.body),
                       items: [
                         for (final p in products)
                           DropdownMenuItem(
@@ -256,62 +257,57 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
                 ),
               ),
               if (_items.length > 1) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 InkWell(
                   onTap: () => setState(() => _items.removeAt(i).dispose()),
                   child: Container(
-                    width: 32, height: 32, alignment: Alignment.center,
+                    width: 26, height: 26, alignment: Alignment.center,
                     decoration: BoxDecoration(color: AppColors.cFEE2E2, shape: BoxShape.circle),
-                    child: Icon(Icons.close, size: 16, color: AppColors.cEF4444),
+                    child: Icon(Icons.close, size: 14, color: AppColors.cEF4444),
                   ),
                 ),
               ],
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
-                child: SheetField(controller: it.qty, hint: 'Qty', number: true, onChanged: (_) => setState(() {})),
+                child: SheetField(controller: it.qty, hint: tr('Qty'), number: true, dense: true, onChanged: (_) => setState(() {})),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 flex: 2,
-                child: SheetField(controller: it.price, hint: 'Price', number: true, suffix: ' ${Money.symbol}', onChanged: (_) => setState(() {})),
+                child: SheetField(controller: it.price, hint: tr('Price'), number: true, dense: true, suffix: ' ${Money.symbol}', onChanged: (_) => setState(() {})),
               ),
+              if (it.lineTotal > 0) ...[
+                const SizedBox(width: 8),
+                Text(Money.format(it.lineTotal),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.c15803D)),
+              ],
             ],
           ),
-          if (it.lineTotal > 0) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text('${Money.qty(it.qtyValue)} × ${Money.format(it.priceValue)} = ${Money.format(it.lineTotal)}',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.c15803D)),
-            ),
-          ],
         ],
       ),
     );
   }
 
   Widget _addAnotherButton() {
-    return InkWell(
-      onTap: () => setState(() => _items.add(_SaleDraft())),
-      borderRadius: BorderRadius.circular(AppRadii.card),
-      child: Container(
-        height: 48,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadii.card),
-          border: Border.all(color: AppColors.c86EFAC, width: 1.5),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.add, size: 18, color: AppColors.c16A34A),
-            SizedBox(width: 6),
-            Text('Add Another Item', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.c16A34A)),
-          ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: InkWell(
+        onTap: () => setState(() => _items.add(_SaleDraft())),
+        borderRadius: BorderRadius.circular(AppRadii.control),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_circle_outline, size: 16, color: AppColors.c16A34A),
+              const SizedBox(width: 6),
+              Text(tr('Add another item'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.c16A34A)),
+            ],
+          ),
         ),
       ),
     );
@@ -326,16 +322,17 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
           borderRadius: BorderRadius.circular(AppRadii.control),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
               color: active ? AppColors.primaryContainer : AppColors.surface2,
               borderRadius: BorderRadius.circular(AppRadii.control),
               border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 1.5 : 1),
             ),
-            child: Column(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 20, color: active ? AppColors.primary : AppColors.textMuted),
-                const SizedBox(height: 4),
+                Icon(icon, size: 17, color: active ? AppColors.primary : AppColors.textMuted),
+                const SizedBox(width: 6),
                 Text(label, style: AppType.label.copyWith(color: active ? AppColors.primary : AppColors.textBody)),
               ],
             ),
@@ -346,19 +343,19 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
 
     return Row(
       children: [
-        tab('Cash', Icons.payments_outlined, false),
-        const SizedBox(width: 12),
-        tab('Credit / Partial', Icons.account_balance_wallet_outlined, true),
+        tab(tr('Cash'), Icons.payments_outlined, false),
+        const SizedBox(width: 8),
+        tab(tr('Credit'), Icons.account_balance_wallet_outlined, true),
       ],
     );
   }
 
   Widget _grandTotal() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: [AppColors.cF0FDF4, AppColors.cDCFCE7]),
-        borderRadius: BorderRadius.circular(AppRadii.card),
+        borderRadius: BorderRadius.circular(AppRadii.control),
         border: Border.all(color: AppColors.cBBF7D0),
       ),
       child: Row(
@@ -367,10 +364,10 @@ class _RecordSaleSheetState extends ConsumerState<_RecordSaleSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('GRAND TOTAL',
+                Text(tr('GRAND TOTAL'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.c15803D)),
                 const SizedBox(height: 2),
-                Text('${_items.length} item${_items.length == 1 ? '' : 's'} · ${_customer.text.trim().isEmpty ? 'Walk-in' : _customer.text.trim()}',
+                Text('${_items.length} ${_items.length == 1 ? tr('item') : tr('items')} · ${_customer.text.trim().isEmpty ? tr('Walk-in') : _customer.text.trim()}',
                     style: TextStyle(fontSize: 12, color: AppColors.c16A34A)),
               ],
             ),

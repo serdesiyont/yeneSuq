@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
+import '../i18n/strings.dart';
 import '../animations/pulse.dart';
 
 class StatusChip extends StatelessWidget {
@@ -19,50 +20,50 @@ class StatusChip extends StatelessWidget {
   });
 
   factory StatusChip.paid() => StatusChip(
-        text: 'PAID',
+        text: tr('PAID'),
         bg: AppColors.successBg,
         fg: AppColors.success,
       );
 
   factory StatusChip.partial() => StatusChip(
-        text: 'PARTIAL',
+        text: tr('PARTIAL'),
         bg: AppColors.warningBg,
         fg: AppColors.warning,
       );
 
   factory StatusChip.credit() => StatusChip(
-        text: 'CREDIT',
+        text: tr('CREDIT'),
         bg: AppColors.dangerBg,
         fg: AppColors.danger,
       );
 
   factory StatusChip.inStock(num qty) => StatusChip(
-        text: '${Money.qty(qty)} in stock',
+        text: '${Money.qty(qty)} ${tr('in stock')}',
         bg: AppColors.successBg,
         fg: AppColors.success,
       );
 
   factory StatusChip.lowStock(num qty) => StatusChip(
-        text: 'Low · ${Money.qty(qty)} left',
+        text: '${tr('Low')} · ${Money.qty(qty)} ${tr('left')}',
         bg: AppColors.warningBg,
         fg: AppColors.warning,
         pulse: true,
       );
 
   factory StatusChip.outOfStock() => StatusChip(
-        text: 'Out',
+        text: tr('Out'),
         bg: AppColors.dangerBg,
         fg: AppColors.danger,
       );
 
   factory StatusChip.open() => StatusChip(
-        text: 'OPEN',
+        text: tr('OPEN'),
         bg: AppColors.warningBg,
         fg: AppColors.warning,
       );
 
   factory StatusChip.settled() => StatusChip(
-        text: 'SETTLED',
+        text: tr('SETTLED'),
         bg: AppColors.successBg,
         fg: AppColors.success,
       );

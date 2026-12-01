@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../i18n/strings.dart';
 
 /// Friendly, consistent error view for failed async loads.
 ///
@@ -39,13 +40,13 @@ class ErrorState extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'Something went wrong',
+              tr('Something went wrong'),
               style: AppType.title,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              message ?? 'Please try again in a moment.',
+              message ?? tr('Please try again in a moment.'),
               style: AppType.caption,
               textAlign: TextAlign.center,
               maxLines: 3,
@@ -64,7 +65,7 @@ class ErrorState extends StatelessWidget {
                 ),
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: 20),
-                label: const Text('Try again'),
+                label: Text(tr('Try again')),
               ),
             ],
           ],

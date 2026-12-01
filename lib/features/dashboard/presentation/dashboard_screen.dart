@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/metric_card.dart';
@@ -31,9 +32,10 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     final openCredits = ref.watch(openCreditCountProvider);
-    final storeName = ref.watch(storeNameProvider).value ?? 'My Shop';
+    final storeName = ref.watch(storeNameProvider).value ?? tr('My Shop');
     final recentSales = ref.watch(salesListProvider).value ?? const <Sale>[];
     final lowStock = ref.watch(lowStockProductsProvider);
+    final amharic = ref.watch(localeAmharicProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -44,21 +46,28 @@ class DashboardScreen extends ConsumerWidget {
         ),
         titleSpacing: 16,
         actions: [
-          
           IconButton(
             icon: const Icon(Icons.bar_chart_outlined),
             color: AppColors.textBody,
-            tooltip: 'Reports',
+            tooltip: tr('Reports'),
             onPressed: () => _openReports(context),
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             color: AppColors.textBody,
-            tooltip: 'Settings',
+            tooltip: tr('Settings'),
             onPressed: () => _openSettings(context),
           ),
-          // NotificationBell(onTap: () => _openProducts(context)),
-          // const SizedBox(width: 4),
+          // ponytail: emoji flags; degrades to letters if platform font lacks
+          // regional-indicator glyphs. Draw an SVG flag if that matters.
+          IconButton(
+            icon: Text(amharic ? '🇬🇧' : '🇪🇹',
+                style: const TextStyle(fontSize: 20)),
+            tooltip: amharic ? tr('Switch to English') : tr('Switch to Amharic'),
+            onPressed: () => ref
+                .read(localeAmharicProvider.notifier)
+                .setAmharic(!amharic),
+          ),
         ],
       ),
       body: summaryAsync.when(
@@ -84,14 +93,14 @@ class DashboardScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: MetricCard(
-                            label: 'Owed (credit)',
+                            label: tr('Owed (credit)'),
                             value: summary.outstanding,
                             money: true,
                             valueColor: AppColors.danger,
                             sublabel:
                                 openCredits == 1
-                                    ? '1 customer'
-                                    : '$openCredits customers',
+                                    ? tr('1 customer')
+                                    : '$openCredits ${tr('customers')}',
                             linkArrow: true,
                             onTap: () => _openCredit(context),
                           ),
@@ -99,16 +108,16 @@ class DashboardScreen extends ConsumerWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: MetricCard(
-                            label: 'Low stock',
+                            label: tr('Low stock'),
                             valueText:
                                 summary.lowStockCount == 1
-                                    ? '1 item'
-                                    : '${summary.lowStockCount} items',
+                                    ? tr('1 item')
+                                    : '${summary.lowStockCount} ${tr('items')}',
                             valueColor:
                                 summary.lowStockCount > 0
                                     ? AppColors.warning
                                     : AppColors.textStrong,
-                            sublabel: 'needs restock',
+                            sublabel: tr('needs restock'),
                             linkArrow: true,
                             onTap: () => _openProducts(context),
                           ),
@@ -179,22 +188,22 @@ class DashboardScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Store name'),
+        title: Text(tr('Store name')),
         content: TextField(
           controller: controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'My Shop'),
+          decoration: InputDecoration(hintText: tr('My Shop')),
           onSubmitted: (v) => Navigator.pop(ctx, v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Save'),
+            child: Text(tr('Save')),
           ),
         ],
       ),
@@ -290,7 +299,7 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'Sales today',
+            tr('Sales today'),
             style: AppType.caption.copyWith(
               color: Colors.white.withValues(alpha: 0.7),
             ),
@@ -309,13 +318,13 @@ class _HeroCard extends StatelessWidget {
             child: Row(
               children: [
                 _HeroStat(
-                  label: 'Cash in',
+                  label: tr('Cash in'),
                   value: Money.format(summary.cashToday),
                   color: AppColors.heroPos,
                 ),
                 const _HeroDivider(),
                 _HeroStat(
-                  label: 'Profit',
+                  label: tr('Profit'),
                   value: Money.format(summary.profitToday),
                   color: profitPositive
                       ? AppColors.heroPos
@@ -323,7 +332,7 @@ class _HeroCard extends StatelessWidget {
                 ),
                 const _HeroDivider(),
                 _HeroStat(
-                  label: 'Owed',
+                  label: tr('Owed'),
                   value: Money.format(summary.outstanding),
                   color: AppColors.heroAccent,
                 ),
@@ -402,7 +411,7 @@ class _RecentSales extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Recent Sales', style: AppType.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+          Text(tr('Recent Sales'), style: AppType.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           for (final s in sales) Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -413,7 +422,7 @@ class _RecentSales extends StatelessWidget {
                   height: 36,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: AppColors.cDCFCE7, shape: BoxShape.circle),
-                  child: Text(_initials(s.customerName ?? 'Walk-in'),
+                  child: Text(_initials(s.customerName ?? tr('Walk-in')),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.c15803D)),
                 ),
                 const SizedBox(width: 12),
@@ -421,7 +430,7 @@ class _RecentSales extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.customerName ?? 'Walk-in',
+                      Text(s.customerName ?? tr('Walk-in'),
                           style: AppType.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
                       Text(Dates.pretty(s.saleDate), style: AppType.caption),
                     ],
@@ -466,7 +475,7 @@ class _LowStockAlert extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Low Stock Alert',
+                Text(tr('Low Stock Alert'),
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.c92400E)),
                 const SizedBox(height: 2),
                 Text(
@@ -493,7 +502,7 @@ class _WeeklyChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Last 7 days', style: AppType.h2),
+        Text(tr('Last 7 days'), style: AppType.h2),
         const SizedBox(height: 16),
         SizedBox(
           height: 120,

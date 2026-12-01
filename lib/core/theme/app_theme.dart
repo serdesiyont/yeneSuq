@@ -4,76 +4,87 @@ import 'app_colors.dart';
 
 class AppType {
   static const _f = 'PlusJakartaSans';
+  // Amharic/Ethiopic glyphs fall back here since _f has no Ethiopic coverage.
+  static const _fallback = ['NotoSerifEthiopic'];
   static const tabular = [FontFeature.tabularFigures()];
 
   // Colour-bearing styles are getters so they resolve against the active
   // brightness each build; colourless ones stay const.
   static TextStyle get balance => const TextStyle(
-        fontFamily: _f,
-        fontSize: 32,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
-        fontFeatures: tabular,
-      ).copyWith(color: AppColors.textStrong);
+    fontFamily: _f,
+    fontFamilyFallback: _fallback,
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.5,
+    fontFeatures: tabular,
+  ).copyWith(color: AppColors.textStrong);
 
   static TextStyle get h1 => const TextStyle(
-        fontFamily: _f,
-        fontSize: 24,
-        fontWeight: FontWeight.w700,
-      ).copyWith(color: AppColors.textStrong);
+    fontFamily: _f,
+    fontFamilyFallback: _fallback,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+  ).copyWith(color: AppColors.textStrong);
 
   static TextStyle get h2 => const TextStyle(
-        fontFamily: _f,
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-      ).copyWith(color: AppColors.textStrong);
+    fontFamily: _f,
+    fontFamilyFallback: _fallback,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+  ).copyWith(color: AppColors.textStrong);
 
   static TextStyle get title => const TextStyle(
-        fontFamily: _f,
-        fontSize: 17,
-        fontWeight: FontWeight.w600,
-      ).copyWith(color: AppColors.textStrong);
+    fontFamily: _f,
+    fontFamilyFallback: _fallback,
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+  ).copyWith(color: AppColors.textStrong);
 
   static TextStyle get body => const TextStyle(
-        fontFamily: _f,
-        fontSize: 15,
-        height: 1.45,
-      ).copyWith(color: AppColors.textBody);
+    fontFamily: _f,
+    fontFamilyFallback: _fallback,
+    fontSize: 15,
+    height: 1.45,
+  ).copyWith(color: AppColors.textBody);
 
   static TextStyle get bodyStrong => const TextStyle(
-        fontFamily: _f,
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-      ).copyWith(color: AppColors.textStrong);
+    fontFamily: _f,
+    fontFamilyFallback: _fallback,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+  ).copyWith(color: AppColors.textStrong);
 
   static const label = TextStyle(
     fontFamily: _f,
+    fontFamilyFallback: _fallback,
     fontSize: 14,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.2,
   );
 
   static TextStyle get caption => const TextStyle(
-        fontFamily: _f,
-        fontSize: 13,
-      ).copyWith(color: AppColors.textMuted);
+    fontFamily: _f,
+    fontFamilyFallback: _fallback,
+    fontSize: 13,
+  ).copyWith(color: AppColors.textMuted);
 
   static const micro = TextStyle(
     fontFamily: _f,
+    fontFamilyFallback: _fallback,
     fontSize: 11,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.6,
   );
 
   static TextTheme get textTheme => TextTheme(
-        displaySmall: balance,
-        headlineMedium: h1,
-        titleLarge: h2,
-        titleMedium: title,
-        bodyMedium: body,
-        labelLarge: label,
-        bodySmall: caption,
-      );
+    displaySmall: balance,
+    headlineMedium: h1,
+    titleLarge: h2,
+    titleMedium: title,
+    bodyMedium: body,
+    labelLarge: label,
+    bodySmall: caption,
+  );
 }
 
 /// Shared corner radii — rounded, card-forward language (Figma Samples).
@@ -86,24 +97,12 @@ class AppRadii {
 
 class AppShadows {
   static const card = [
-    BoxShadow(
-      color: Color(0x0F14281E),
-      blurRadius: 3,
-      offset: Offset(0, 1),
-    ),
-    BoxShadow(
-      color: Color(0x0A000000),
-      blurRadius: 2,
-      offset: Offset(0, 1),
-    ),
+    BoxShadow(color: Color(0x0F14281E), blurRadius: 3, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x0A000000), blurRadius: 2, offset: Offset(0, 1)),
   ];
 
   static const raised = [
-    BoxShadow(
-      color: Color(0x1A14281E),
-      blurRadius: 16,
-      offset: Offset(0, 6),
-    ),
+    BoxShadow(color: Color(0x1A14281E), blurRadius: 16, offset: Offset(0, 6)),
   ];
 }
 
@@ -122,6 +121,7 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.lightBackground,
       fontFamily: 'PlusJakartaSans',
+      fontFamilyFallback: const ['NotoSerifEthiopic'],
       textTheme: AppType.textTheme,
       cardTheme: const CardThemeData(
         color: AppColors.lightSurface,
@@ -142,7 +142,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.lightSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.lightBorder),
@@ -153,7 +156,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.6),
+          borderSide: const BorderSide(
+            color: AppColors.lightPrimary,
+            width: 1.6,
+          ),
         ),
       ),
       dividerTheme: const DividerThemeData(
@@ -178,6 +184,7 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.darkBackground,
       fontFamily: 'PlusJakartaSans',
+      fontFamilyFallback: const ['NotoSerifEthiopic'],
       textTheme: AppType.textTheme.apply(
         bodyColor: AppColors.darkTextBody,
         displayColor: AppColors.darkTextStrong,
@@ -201,7 +208,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
           borderSide: const BorderSide(color: AppColors.darkBorder),
@@ -212,7 +222,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.darkPrimary, width: 1.6),
+          borderSide: const BorderSide(
+            color: AppColors.darkPrimary,
+            width: 1.6,
+          ),
         ),
       ),
       dividerTheme: const DividerThemeData(

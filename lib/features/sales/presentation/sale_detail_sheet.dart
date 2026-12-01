@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
@@ -31,13 +32,13 @@ class _SaleDetailSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(saleItemsProvider(sale.id!));
     final (chipBg, chipFg, chipText) = sale.isPaid
-        ? (AppColors.cDCFCE7, AppColors.c15803D, 'Paid')
+        ? (AppColors.cDCFCE7, AppColors.c15803D, tr('Paid'))
         : sale.isPartial
-            ? (AppColors.cFEF9C3, AppColors.c92400E, 'Partial')
-            : (AppColors.cFEE2E2, AppColors.cB91C1C, 'Credit');
+            ? (AppColors.cFEF9C3, AppColors.c92400E, tr('Partial'))
+            : (AppColors.cFEE2E2, AppColors.cB91C1C, tr('Credit'));
 
     return SheetScaffold(
-      title: sale.customerName ?? 'Walk-in',
+      title: sale.customerName ?? tr('Walk-in'),
       subtitle: Dates.pretty(sale.saleDate),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,7 +53,7 @@ class _SaleDetailSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const SheetLabel('Items'),
+          SheetLabel(tr('Items')),
           itemsAsync.when(
             data: (items) => Column(
               children: [
@@ -84,15 +85,15 @@ class _SaleDetailSheet extends ConsumerWidget {
             error: (e, _) => Text('$e', style: AppType.caption),
           ),
           const Divider(height: 24),
-          _row('Total', Money.format(sale.totalAmount), strong: true),
-          _row('Paid', Money.format(sale.amountPaid)),
+          _row(tr('Total'), Money.format(sale.totalAmount), strong: true),
+          _row(tr('Paid'), Money.format(sale.amountPaid)),
           if (sale.balance > 0)
-            _row('Balance', Money.format(sale.balance), color: AppColors.danger),
+            _row(tr('Balance'), Money.format(sale.balance), color: AppColors.danger),
           if (sale.customerPhone != null && sale.customerPhone!.isNotEmpty)
-            _row('Phone', sale.customerPhone!),
+            _row(tr('Phone'), sale.customerPhone!),
           if (sale.note != null && sale.note!.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const SheetLabel('Note'),
+            SheetLabel(tr('Note')),
             Text(sale.note!, style: AppType.body),
           ],
         ],

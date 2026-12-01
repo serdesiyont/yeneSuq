@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_snack_bar.dart';
@@ -86,14 +87,14 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
     }
     if (!mounted) return;
     Navigator.pop(context);
-    AppSnackBar.success(context, 'Added ${_items.length} expense${_items.length == 1 ? '' : 's'}');
+    AppSnackBar.success(context, '${tr('Added')} ${_items.length} ${_items.length == 1 ? tr('expense') : tr('expenses')}');
   }
 
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
-      title: 'Add Expenses',
-      subtitle: '${_items.length} expense${_items.length == 1 ? '' : 's'} · ${_total > 0 ? Money.format(_total) : '—'}',
+      title: tr('Add Expenses'),
+      subtitle: '${_items.length} ${_items.length == 1 ? tr('expense') : tr('expenses')} · ${_total > 0 ? Money.format(_total) : '—'}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -114,7 +115,7 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
                 children: [
                   Icon(Icons.add, size: 18, color: AppColors.cEF4444),
                   SizedBox(width: 6),
-                  Text('Add Another Expense', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.cEF4444)),
+                  Text(tr('Add Another Expense'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.cEF4444)),
                 ],
               ),
             ),
@@ -131,7 +132,7 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('TOTAL EXPENSES',
+                    child: Text(tr('TOTAL EXPENSES'),
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.cB91C1C)),
                   ),
                   Text('−${Money.format(_total)}',
@@ -142,7 +143,7 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
           ],
           const SizedBox(height: 16),
           SheetSaveButton(
-            label: 'Save ${_items.length} Expense${_items.length == 1 ? '' : 's'}',
+            label: '${tr('Save')} ${_items.length} ${_items.length == 1 ? tr('Expense') : tr('Expenses')}',
             enabled: _valid,
             loading: _saving,
             onTap: _save,
@@ -173,7 +174,7 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
                 child: Text('${i + 1}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.cEF4444)),
               ),
               const SizedBox(width: 8),
-              Text('EXPENSE ${i + 1}', style: AppType.micro.copyWith(color: AppColors.textMuted)),
+              Text('${tr('EXPENSE')} ${i + 1}', style: AppType.micro.copyWith(color: AppColors.textMuted)),
               const Spacer(),
               if (_items.length > 1)
                 InkWell(
@@ -187,10 +188,10 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
             ],
           ),
           const SizedBox(height: 12),
-          const SheetLabel('Amount'),
+          SheetLabel(tr('Amount')),
           SheetField(controller: it.amount, hint: '0.00', number: true, suffix: ' ${Money.symbol}', activeBorder: AppColors.cFCA5A5, onChanged: (_) => setState(() {})),
           const SizedBox(height: 12),
-          const SheetLabel('Category (tap one or more)'),
+          SheetLabel(tr('Category (tap one or more)')),
           GridView.count(
             crossAxisCount: 3, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: 2.6,
@@ -202,8 +203,8 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
             ],
           ),
           const SizedBox(height: 12),
-          const SheetLabel('Description (optional)'),
-          SheetField(controller: it.description, hint: 'What was this expense for?', onChanged: (_) => setState(() {})),
+          SheetLabel(tr('Description (optional)')),
+          SheetField(controller: it.description, hint: tr('What was this expense for?'), onChanged: (_) => setState(() {})),
         ],
       ),
     );
@@ -229,7 +230,7 @@ class _AddExpenseSheetState extends ConsumerState<_AddExpenseSheet> {
               children: [
                 Text(_catIcon[c]!, style: const TextStyle(fontSize: 13)),
                 const SizedBox(width: 4),
-                Text(c, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: active ? Colors.white : AppColors.textMuted)),
+                Text(tr(c), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: active ? Colors.white : AppColors.textMuted)),
               ],
             ),
           ),

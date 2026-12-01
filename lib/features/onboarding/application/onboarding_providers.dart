@@ -55,6 +55,30 @@ class ThemeModeController extends Notifier<ThemeMode> {
   }
 }
 
+/// Whether the UI is shown in Amharic. Persisted in app_settings; the App
+/// widget mirrors this into [L10n.amharic] before building so [tr] resolves.
+final localeAmharicProvider =
+    NotifierProvider<LocaleController, bool>(LocaleController.new);
+
+class LocaleController extends Notifier<bool> {
+  @override
+  bool build() {
+    _load();
+    return false;
+  }
+
+  Future<void> _load() async {
+    final db = await ref.read(databaseProvider.future);
+    if (await ShopSettingsRepository(db).isAmharic()) state = true;
+  }
+
+  Future<void> setAmharic(bool am) async {
+    state = am;
+    final db = await ref.read(databaseProvider.future);
+    await ShopSettingsRepository(db).setAmharic(am);
+  }
+}
+
 // ── Data the onboarding flow collects ──────────────────────────
 class OnboardSaleItem {
   final String productName;

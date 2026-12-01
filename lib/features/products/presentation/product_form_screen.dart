@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
@@ -70,26 +71,26 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Product' : 'Add Product', style: AppType.h1),
+        title: Text(isEditing ? tr('Edit Product') : tr('Add Product'), style: AppType.h1),
       ),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _buildLabel('Product Name'),
+            _buildLabel(tr('Product Name')),
             const SizedBox(height: 8),
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(hintText: 'Enter product name'),
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              decoration: InputDecoration(hintText: tr('Enter product name')),
+              validator: (v) => v == null || v.isEmpty ? tr('Required') : null,
             ),
             const SizedBox(height: 16),
-            _buildLabel('Category'),
+            _buildLabel(tr('Category')),
             const SizedBox(height: 8),
             _buildCategoryDropdown(),
             const SizedBox(height: 16),
-            _buildLabel('Sold by (unit)'),
+            _buildLabel(tr('Sold by (unit)')),
             const SizedBox(height: 8),
             _buildUnitSelector(),
             const SizedBox(height: 16),
@@ -99,13 +100,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildLabel('Cost Price'),
+                      _buildLabel(tr('Cost Price')),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _costPriceController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(hintText: '0.00'),
-                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.isEmpty ? tr('Required') : null,
                       ),
                     ],
                   ),
@@ -115,13 +116,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildLabel('Selling Price'),
+                      _buildLabel(tr('Selling Price')),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _sellingPriceController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(hintText: '0.00'),
-                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.isEmpty ? tr('Required') : null,
                       ),
                     ],
                   ),
@@ -135,14 +136,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildLabel('Stock Quantity'),
+                      _buildLabel(tr('Stock Quantity')),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _stockController,
                         keyboardType:
                             const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(hintText: '0'),
-                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.isEmpty ? tr('Required') : null,
                       ),
                     ],
                   ),
@@ -152,13 +153,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildLabel('Low Stock Threshold'),
+                      _buildLabel(tr('Low Stock Threshold')),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _thresholdController,
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(hintText: '5'),
-                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.isEmpty ? tr('Required') : null,
                       ),
                     ],
                   ),
@@ -167,7 +168,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             ),
             const SizedBox(height: 32),
             PrimaryButton(
-              label: isEditing ? 'Save Changes' : 'Add Product',
+              label: isEditing ? tr('Save Changes') : tr('Add Product'),
               loading: _saving,
               onPressed: _save,
             ),
@@ -190,9 +191,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     ];
     return DropdownButtonFormField<String?>(
       initialValue: _category,
-      decoration: const InputDecoration(hintText: 'Optional'),
+      decoration: InputDecoration(hintText: tr('Optional')),
       items: [
-        const DropdownMenuItem(value: null, child: Text('None')),
+        DropdownMenuItem(value: null, child: Text(tr('None'))),
         for (final c in options) DropdownMenuItem(value: c, child: Text(c)),
       ],
       onChanged: (v) => setState(() => _category = v),
@@ -260,7 +261,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text('${tr('Error')}: $e')),
         );
       }
     } finally {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/units.dart';
@@ -48,12 +49,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
-            tooltip: 'Edit',
+            tooltip: tr('Edit'),
             onPressed: () => _edit(context),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Delete',
+            tooltip: tr('Delete'),
             onPressed: () => _confirmDelete(context),
           ),
         ],
@@ -86,7 +87,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Stock', style: AppType.h2),
+          Text(tr('Stock'), style: AppType.h2),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -106,12 +107,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Low stock threshold: ${_product.lowStockThreshold}',
+            '${tr('Low stock threshold')}: ${_product.lowStockThreshold}',
             style: AppType.caption,
           ),
           const SizedBox(height: 16),
           PrimaryButton(
-            label: 'Restock',
+            label: tr('Restock'),
             icon: Icons.add_box_outlined,
             onPressed: () => _showRestockDialog(context),
           ),
@@ -131,15 +132,15 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Pricing', style: AppType.h2),
+          Text(tr('Pricing'), style: AppType.h2),
           const SizedBox(height: 12),
-          _buildPriceRow('Cost Price', Money.format(_product.costPrice)),
+          _buildPriceRow(tr('Cost Price'), Money.format(_product.costPrice)),
           const SizedBox(height: 8),
-          _buildPriceRow('Selling Price', Money.format(_product.sellingPrice)),
+          _buildPriceRow(tr('Selling Price'), Money.format(_product.sellingPrice)),
           if (_product.sellingPrice > _product.costPrice) ...[
             const SizedBox(height: 8),
             _buildPriceRow(
-              'Profit',
+              tr('Profit'),
               Money.format(_product.sellingPrice - _product.costPrice),
               color: AppColors.success,
             ),
@@ -160,11 +161,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Batches', style: AppType.h2),
+          Text(tr('Batches'), style: AppType.h2),
           const SizedBox(height: 4),
           Text(
-            'Each restock at a different price is kept as its own batch. '
-            'Sales use the oldest one with stock left first.',
+            tr('Each restock at a different price is kept as its own batch. Sales use the oldest one with stock left first.'),
             style: AppType.caption,
           ),
           const SizedBox(height: 12),
@@ -176,7 +176,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               }
               final batches = snapshot.data ?? [];
               if (batches.isEmpty) {
-                return Text('No batches yet', style: AppType.caption);
+                return Text(tr('No batches yet'), style: AppType.caption);
               }
               return Column(children: batches.map(_buildBatchRow).toList());
             },
@@ -197,13 +197,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${Money.qty(b.qtyRemaining)} / ${Money.qty(b.qtyReceived)} left',
+                  '${Money.qty(b.qtyRemaining)} / ${Money.qty(b.qtyReceived)} ${tr('left')}',
                   style: AppType.bodyStrong.copyWith(
                     color: depleted ? AppColors.textMuted : AppColors.textBody,
                   ),
                 ),
                 Text(
-                  'Buy ${Money.format(b.costPrice)} · Sell ${Money.format(b.sellingPrice)}',
+                  '${tr('Buy')} ${Money.format(b.costPrice)} · ${tr('Sell')} ${Money.format(b.sellingPrice)}',
                   style: AppType.caption,
                 ),
               ],
@@ -226,17 +226,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Details', style: AppType.h2),
+          Text(tr('Details'), style: AppType.h2),
           const SizedBox(height: 12),
           if (_product.category != null) ...[
-            _buildInfoRow('Category', _product.category!),
+            _buildInfoRow(tr('Category'), _product.category!),
             const SizedBox(height: 8),
           ],
-          _buildInfoRow('Sold by', Units.label(_product.unit)),
+          _buildInfoRow(tr('Sold by'), Units.label(_product.unit)),
           const SizedBox(height: 8),
-          _buildInfoRow('Created', Dates.pretty(_product.createdAt)),
+          _buildInfoRow(tr('Created'), Dates.pretty(_product.createdAt)),
           const SizedBox(height: 8),
-          _buildInfoRow('Updated', Dates.pretty(_product.updatedAt)),
+          _buildInfoRow(tr('Updated'), Dates.pretty(_product.updatedAt)),
         ],
       ),
     );
@@ -253,7 +253,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Stock History', style: AppType.h2),
+          Text(tr('Stock History'), style: AppType.h2),
           const SizedBox(height: 12),
           FutureBuilder<List<Map<String, Object?>>>(
             future: repo.getStockMovements(_product.id!),
@@ -263,7 +263,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               }
               final movements = snapshot.data ?? [];
               if (movements.isEmpty) {
-                return Text('No stock movements yet', style: AppType.caption);
+                return Text(tr('No stock movements yet'), style: AppType.caption);
               }
               return Column(
                 children: movements
@@ -372,13 +372,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Restock Product'),
+        title: Text(tr('Restock Product')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Add a new batch. Its price is used for these units; '
-              'earlier batches keep their own prices.',
+              tr('Add a new batch. Its price is used for these units; earlier batches keep their own prices.'),
               style: AppType.caption,
             ),
             const SizedBox(height: 16),
@@ -386,9 +385,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               controller: qtyController,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Quantity',
-                hintText: 'Enter quantity',
+              decoration: InputDecoration(
+                labelText: tr('Quantity'),
+                hintText: tr('Enter quantity'),
               ),
             ),
             const SizedBox(height: 12),
@@ -396,8 +395,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               controller: costController,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Cost price (buy)',
+              decoration: InputDecoration(
+                labelText: tr('Cost price (buy)'),
                 hintText: '0.00',
               ),
             ),
@@ -406,8 +405,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               controller: sellController,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Selling price',
+              decoration: InputDecoration(
+                labelText: tr('Selling price'),
                 hintText: '0.00',
               ),
             ),
@@ -416,7 +415,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: () async {
@@ -437,7 +436,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               if (fresh != null) setState(() => _product = fresh);
               if (context.mounted) Navigator.pop(context);
             },
-            child: const Text('Restock'),
+            child: Text(tr('Restock')),
           ),
         ],
       ),
@@ -460,20 +459,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete product'),
+        title: Text(tr('Delete product')),
         content: Text(
-          'Delete "${_product.name}"? If it has past sales it will be '
-          'archived instead so your records stay intact.',
+          '${tr('Delete')} "${_product.name}"? ${tr('If it has past sales it will be archived instead so your records stay intact.')}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr('Delete')),
           ),
         ],
       ),
@@ -488,8 +486,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       SnackBar(
         content: Text(
           result == ProductDeleteResult.archived
-              ? '${_product.name} archived (it has sales history)'
-              : '${_product.name} deleted',
+              ? '${_product.name} ${tr('archived (it has sales history)')}'
+              : '${_product.name} ${tr('deleted')}',
         ),
       ),
     );

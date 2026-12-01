@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/i18n/strings.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/period_filter.dart';
@@ -42,7 +43,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Products', style: AppType.h1),
+        title: Text(tr('Products'), style: AppType.h1),
         actions: [
           PeriodFilterButton(
             value: _period,
@@ -70,7 +71,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: SearchField(
-                  hintText: 'Search products…',
+                  hintText: tr('Search products…'),
                   initialValue: _searchQuery,
                   onChanged: (value) => setState(() => _searchQuery = value),
                 ),
@@ -95,13 +96,13 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                     ? EmptyState(
                         icon: Icons.inventory_2_outlined,
                         title: _searchQuery.isEmpty && _catFilter == 'All'
-                            ? 'No products yet'
-                            : 'No matches',
+                            ? tr('No products yet')
+                            : tr('No matches'),
                         hint: _searchQuery.isEmpty && _catFilter == 'All'
-                            ? 'Add your first product to get started'
-                            : 'Try a different search or filter',
+                            ? tr('Add your first product to get started')
+                            : tr('Try a different search or filter'),
                         actionLabel: _searchQuery.isEmpty && _catFilter == 'All'
-                            ? 'Add Product'
+                            ? tr('Add Product')
                             : null,
                         onAction: _searchQuery.isEmpty && _catFilter == 'All'
                             ? () => showAddProductSheet(context)
@@ -150,17 +151,17 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Product'),
-        content: Text('Delete "${product.name}"?'),
+        title: Text(tr('Delete Product')),
+        content: Text('${tr('Delete')} "${product.name}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(tr('Delete')),
           ),
         ],
       ),
@@ -171,8 +172,8 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     AppSnackBar.success(
       context,
       result == ProductDeleteResult.archived
-          ? 'Product archived (has past sales)'
-          : 'Product deleted',
+          ? tr('Product archived (has past sales)')
+          : tr('Product deleted'),
     );
   }
 }
@@ -197,7 +198,7 @@ class _CatChip extends StatelessWidget {
           border: Border.all(color: active ? _g : AppColors.border),
         ),
         child: Text(
-          label,
+          tr(label),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -276,7 +277,7 @@ class _ProductCard extends StatelessWidget {
                       onPressed: onDelete,
                       icon: const Icon(Icons.delete_outline, size: 20),
                       color: AppColors.cF87171,
-                      tooltip: 'Delete',
+                      tooltip: tr('Delete'),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 24, minHeight: 32),
@@ -297,7 +298,7 @@ class _ProductCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Stock level', style: AppType.caption),
+                    Text(tr('Stock level'), style: AppType.caption),
                     Text(
                       '${Money.qty(product.stockQuantity)} ${product.unit}',
                       style: TextStyle(
@@ -325,7 +326,7 @@ class _ProductCard extends StatelessWidget {
                       Icon(Icons.warning_amber_rounded, size: 14, color: _amber),
                       const SizedBox(width: 4),
                       Text(
-                        product.isOutOfStock ? 'Out of stock — restock now' : 'Low stock — reorder soon',
+                        product.isOutOfStock ? tr('Out of stock — restock now') : tr('Low stock — reorder soon'),
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: _amber),
                       ),
                     ],
