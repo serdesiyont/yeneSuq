@@ -69,7 +69,7 @@ class BackupService {
         final html = await SummaryBuilder(db).buildHtml(dayKey);
         await gmail.send(
           to: recipients,
-          subject: 'Judah daily summary - $dayKey',
+          subject: 'yeneSuq daily summary - $dayKey',
           htmlBody: html,
         );
         await _log.markSent(SendLogRepository.kindDaily, dayKey, recipients);
@@ -82,7 +82,7 @@ class BackupService {
         final attachments = await TableExporter(db).buildBackup();
         await gmail.send(
           to: recipients,
-          subject: 'Judah full backup - $weekKey',
+          subject: 'yeneSuq full backup - $weekKey',
           htmlBody: _weeklyBody(weekKey, attachments.length),
           attachments: attachments,
         );
@@ -106,10 +106,10 @@ class BackupService {
 
   String _weeklyBody(String weekKey, int fileCount) => '''
 <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a">
-  <h2 style="margin:0 0 6px">Judah — full database backup</h2>
+  <h2 style="margin:0 0 6px">yeneSuq — full database backup</h2>
   <p style="color:#555">Week $weekKey. $fileCount files attached: the raw
   <code>judah.db</code> SQLite file plus one CSV per table.</p>
-  <p style="color:#999;font-size:12px">To restore: reinstall Judah, then replace
+  <p style="color:#999;font-size:12px">To restore: reinstall yeneSuq, then replace
   its <code>judah.db</code> with the attached file.</p>
 </div>''';
 

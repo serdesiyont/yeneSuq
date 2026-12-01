@@ -25,7 +25,7 @@ class App extends ConsumerWidget {
     L10n.amharic = amharic;
 
     return MaterialApp(
-      title: 'Judiah',
+      title: 'yeneSuq',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
@@ -67,7 +67,7 @@ class _SplashScreen extends StatelessWidget {
             SvgPicture.asset(
               'assets/judiah_logo.svg',
               width: 220,
-              semanticsLabel: 'Judiah',
+              semanticsLabel: 'yeneSuq',
             ),
             const SizedBox(height: 32),
             const CircularProgressIndicator(),

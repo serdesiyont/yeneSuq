@@ -267,7 +267,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 16),
         Text.rich(TextSpan(children: [
           TextSpan(text: 'Welcome to '),
-          TextSpan(text: 'ShopTrack', style: TextStyle(color: _green)),
+          TextSpan(text: 'yeneSuq', style: TextStyle(color: _green)),
         ]), textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, height: 1.1, color: _ink)),
         const SizedBox(height: 12),
         Text('Your pocket business manager — products, sales, expenses & credits, all in one beautiful app.',
@@ -539,7 +539,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             SizedBox(width: 12),
             Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text("I agree to ShopTrack's ", style: TextStyle(fontSize: 12, height: 1.5, color: _muted)),
+              Text("I agree to yeneSuq's ", style: TextStyle(fontSize: 12, height: 1.5, color: _muted)),
               GestureDetector(onTap: () => _showLegal(true), child: Text('Terms of Service', style: _linkStyle)),
               Text(' and ', style: TextStyle(fontSize: 12, height: 1.5, color: _muted)),
               GestureDetector(onTap: () => _showLegal(false), child: Text('Privacy Policy', style: _linkStyle)),
@@ -634,11 +634,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final contact = support.isEmpty ? 'the address in your app store listing' : support;
     final sections = tos
         ? [
-            ['1. Acceptance', 'By installing or using ShopTrack, you confirm you are at least 16 years old and agree to be bound by these terms.'],
-            ['2. Use of Service', 'ShopTrack is for personal and small business use only. You may not use the app for illegal activity, fraud, or any purpose violating applicable law.'],
+            ['1. Acceptance', 'By installing or using yeneSuq, you confirm you are at least 16 years old and agree to be bound by these terms.'],
+            ['2. Use of Service', 'yeneSuq is for personal and small business use only. You may not use the app for illegal activity, fraud, or any purpose violating applicable law.'],
             ['3. Data Ownership', 'All business data you enter belongs entirely to you. We make no claim of ownership.'],
             ['4. Backup Service', 'Enabling cloud backup stores data on our encrypted servers. You can disable or delete it anytime.'],
-            ['5. Limitation of Liability', 'ShopTrack is provided "as is." We are not liable for any business losses or data loss.'],
+            ['5. Limitation of Liability', 'yeneSuq is provided "as is." We are not liable for any business losses or data loss.'],
             ['6. Contact', 'Questions? Email us at $contact'],
           ]
         : [

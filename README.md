@@ -1,8 +1,8 @@
-# Judah
+# yeneSuq
 
 Offline-first store management for small shops. Track stock, record sales, follow up on customer credit, log expenses and see how the business is doing — all on the phone, no account or internet required.
 
-<img src="app%20screen.png" alt="Judah app screenshot" width="320">
+<img src="app%20screen.png" alt="yeneSuq app screenshot" width="320">
 
 ## Features
 
@@ -27,8 +27,8 @@ Grab the latest APK from the [**Releases page**](../../releases/latest), open it
 Requirements: [Flutter](https://docs.flutter.dev/get-started/install) (stable channel, Dart ≥ 3.7), Android SDK, JDK 17.
 
 ```bash
-git clone https://github.com/serdesiyont/judah.git
-cd judah
+git clone https://github.com/serdesiyont/yeneSuq.git
+cd yeneSuq
 cp .env.example .env      # fill in Gmail credentials only if you want email backups
 flutter pub get
 flutter run               # run on a connected device / emulator

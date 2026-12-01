@@ -42,7 +42,7 @@ class DashboardScreen extends ConsumerWidget {
         title: SvgPicture.asset(
           'assets/judiah_logo.svg',
           height: 32,
-          semanticsLabel: 'Judiah',
+          semanticsLabel: 'yeneSuq',
         ),
         titleSpacing: 16,
         actions: [

@@ -104,14 +104,14 @@ class SummaryBuilder {
 
     return '''
 <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;max-width:520px">
-  <h2 style="margin:0 0 4px">Judah — daily summary</h2>
+  <h2 style="margin:0 0 4px">yeneSuq — daily summary</h2>
   <p style="margin:0 0 18px;color:#777">Activity for $dayKey</p>
   <h3 style="margin:0 0 6px;font-size:15px">That day</h3>
   <table style="border-collapse:collapse;width:100%;margin-bottom:22px">$dayTable</table>
   <h3 style="margin:0 0 6px;font-size:15px">All-time totals</h3>
   <table style="border-collapse:collapse;width:100%">$allTable</table>
   <p style="margin:24px 0 0;color:#999;font-size:12px">
-    Automated by Judah. The full database backup is sent weekly.
+    Automated by yeneSuq. The full database backup is sent weekly.
   </p>
 </div>''';
   }
