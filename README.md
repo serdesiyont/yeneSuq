@@ -24,7 +24,7 @@ Grab the latest APK from the [**Releases page**](../../releases/latest), open it
 
 ## Build from source
 
-Requirements: [Flutter](https://docs.flutter.dev/get-started/install) (stable channel, Dart ≥ 3.7), Android SDK, JDK 17.
+Requirements: [Flutter](https://docs.flutter.dev/get-started/install) 3.41.x stable — newer releases need a Gradle upgrade, Android SDK, JDK 17.
 
 ```bash
 git clone https://github.com/serdesiyont/yeneSuq.git
