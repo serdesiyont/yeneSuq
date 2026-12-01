@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../application/onboarding_providers.dart';
@@ -628,22 +629,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   );
 
   void _showLegal(bool tos) {
+    // Support address comes from the bundled .env, never hardcoded.
+    final support = (dotenv.maybeGet('SUPPORT_EMAIL') ?? '').trim();
+    final contact = support.isEmpty ? 'the address in your app store listing' : support;
     final sections = tos
-        ? const [
+        ? [
             ['1. Acceptance', 'By installing or using ShopTrack, you confirm you are at least 16 years old and agree to be bound by these terms.'],
             ['2. Use of Service', 'ShopTrack is for personal and small business use only. You may not use the app for illegal activity, fraud, or any purpose violating applicable law.'],
             ['3. Data Ownership', 'All business data you enter belongs entirely to you. We make no claim of ownership.'],
             ['4. Backup Service', 'Enabling cloud backup stores data on our encrypted servers. You can disable or delete it anytime.'],
             ['5. Limitation of Liability', 'ShopTrack is provided "as is." We are not liable for any business losses or data loss.'],
-            ['6. Contact', 'Questions? Email us at serdesiyon@gmail.com'],
+            ['6. Contact', 'Questions? Email us at $contact'],
           ]
-        : const [
+        : [
             ['1. What We Collect', 'Only what is necessary: your email (if backup enabled), store name, and business records. We never collect payment info, location, or contacts.'],
             ['2. How We Use It', 'Your email is for account recovery only. Business data powers backup and restore exclusively.'],
     
             ['3. Data Sharing', 'We do not sell, rent, or share your data with any third party. Period.'],
             ['4. Your Rights', 'Export or delete your data anytime from app settings.'],
-            ['5. Contact', 'Privacy questions? Email serdesiyon@gmail.com'],
+            ['5. Contact', 'Privacy questions? Email $contact'],
           ];
     showModalBottomSheet(
       context: context, backgroundColor: Colors.white, isScrollControlled: true,
