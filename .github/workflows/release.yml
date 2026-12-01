@@ -1,0 +1,49 @@
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # .env is bundled as an asset; public builds ship without mail credentials.
+      - run: cp .env.example .env
+
+      - run: flutter pub get
+      - run: flutter test
+
+      - name: Build APK
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_TYPE" == tag ]] || VERSION=0.0.0-dev
+          flutter build apk --release --build-name="$VERSION" --build-number="${{ github.run_number }}"
+          mv build/app/outputs/flutter-apk/app-release.apk "judah-$VERSION.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: judah-apk
+          path: judah-*.apk
+
+      - if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: judah-*.apk
+          generate_release_notes: true
